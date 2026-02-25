@@ -4,14 +4,19 @@ interface Props {
     title?: string;
     class?: string;
     height?: string;
+    aspectRatio?: string;
 }
 
 const {
     url,
     title = "Preview",
     class: className = "",
-    height = "h-64",
+    height,
+    aspectRatio = "16/10",
 } = Astro.props;
+
+// If height is provided, use it; otherwise use aspect-ratio
+const useAspectRatio = !height;
 ---
 
 <div
@@ -38,7 +43,10 @@ const {
     </div>
 
     <!-- Content -->
-    <div class={`relative ${height} overflow-hidden`}>
+    <div
+        class={`relative overflow-hidden ${height || ""}`}
+        style={useAspectRatio ? `aspect-ratio: ${aspectRatio};` : ""}
+    >
         {
             url ? (
                 <div class="iframe-scaler">
@@ -129,7 +137,9 @@ const {
 
     /* Scale trick: render iframe at full desktop width, then shrink to fit container */
     .iframe-scaler {
-        position: relative;
+        position: absolute;
+        top: 0;
+        left: 0;
         width: 100%;
         height: 100%;
         overflow: hidden;
@@ -137,10 +147,8 @@ const {
 
     .scaled-iframe {
         width: 1440px;
-        height: 1024px;
+        height: 900px;
         border: 0;
-        /* Scale is calculated to fill the container width: container ~100% / 1440px */
-        /* We use a small value that works for most sizes and rely on clipping for height */
         transform-origin: top left;
         pointer-events: none;
     }
@@ -154,7 +162,11 @@ const {
             ) as HTMLElement;
             if (!iframe) return;
             const containerWidth = (scaler as HTMLElement).offsetWidth;
-            const scale = containerWidth / 1440;
+            const containerHeight = (scaler as HTMLElement).offsetHeight;
+            const scaleX = containerWidth / 1440;
+            const scaleY = containerHeight / 900;
+            // Use the smaller scale to ensure the full page fits within the container
+            const scale = Math.min(scaleX, scaleY);
             iframe.style.transform = `scale(${scale})`;
         });
     }
@@ -164,4 +176,5 @@ const {
     window.addEventListener("resize", scaleIframes);
     // Also run after a short delay (for lazy-loaded content)
     setTimeout(scaleIframes, 500);
+    setTimeout(scaleIframes, 1500);
 </script>
