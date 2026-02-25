@@ -3,7 +3,7 @@ FROM node:lts-slim AS build
 WORKDIR /app
 COPY . .
 # We use npm ci for a cleaner install if lockfile exists, otherwise npm install
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+RUN if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps; fi
 RUN npm run build
 
 # Runtime stage
