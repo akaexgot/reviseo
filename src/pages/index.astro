@@ -170,55 +170,101 @@ try {
         </div>
     </section>
 
-    <!-- Services Bento Grid -->
-    <Section>
+    <!-- Services Carousel -->
+    <Section class="py-20 md:py-32">
         <div class="text-center mb-16">
-            <h2
-                class="text-3xl md:text-5xl font-bold text-white tracking-tight mb-4"
-            >
+            <p class="text-accent text-sm font-medium tracking-widest uppercase mb-3">Lo que hacemos</p>
+            <h2 class="text-3xl md:text-5xl font-bold text-white tracking-tight">
                 Servicios
             </h2>
-            <p class="text-white/60 max-w-2xl mx-auto">
-                Todo lo que necesitas para escalar tu presencia digital.
-            </p>
         </div>
 
-        <BentoGrid>
-            {
-                services.map((service: any, i: number) => {
-                    const colSpanClass =
-                        i === 3 || i === 0 ? "md:row-span-2" : "";
-                    const className = `${service.class || ""} ${colSpanClass} hover:scale-[1.02] transition-transform duration-300`;
-                    const customHeader = service.preview_url ? (
-                        <div class="w-full h-full relative overflow-hidden">
-                            <WebPreview
-                                url={service.preview_url}
-                                title={service.title}
-                                height="h-full"
-                                class="rounded-none border-0"
-                            />
-                        </div>
-                    ) : (
-                        <div class="w-full h-full bg-surface flex items-center justify-center relative overflow-hidden group">
-                            <div class="absolute inset-0 bg-teal/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                            <div class="w-20 h-20 bg-teal/20 rounded-full border border-teal/30 flex items-center justify-center text-accent group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">
-                                R
+        <div class="services-carousel relative max-w-7xl mx-auto" id="services-carousel">
+            <!-- Slides Container -->
+            <div class="carousel-viewport overflow-hidden rounded-3xl">
+                <div class="carousel-track flex transition-transform duration-700 ease-[cubic-bezier(0.25,0.1,0.25,1)]" id="carousel-track">
+                    {
+                        services.map((service: any, i: number) => (
+                            <div class="carousel-slide flex-shrink-0 w-full" data-index={i}>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-0 min-h-[30rem] md:min-h-[34rem]">
+                                    <!-- Info Panel -->
+                                    <div class="p-10 md:p-14 lg:p-16 flex flex-col justify-center bg-gradient-to-br from-[#1a2a2e] to-[#0f1c1e] relative overflow-hidden order-2 md:order-1">
+                                        <div class="absolute top-0 right-0 w-64 h-64 bg-teal/5 rounded-full blur-[100px] pointer-events-none"></div>
+                                        <span class="text-[7rem] md:text-[9rem] font-black text-white/[0.03] absolute top-4 right-8 leading-none select-none pointer-events-none">
+                                            {String(i + 1).padStart(2, "0")}
+                                        </span>
+                                        <div class="relative z-10">
+                                            <p class="text-accent/80 text-xs font-mono tracking-wider uppercase mb-6">
+                                                {String(i + 1).padStart(2, "0")} — {service.title}
+                                            </p>
+                                            <h3 class="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-5 tracking-tight leading-[1.1]">
+                                                {service.title}
+                                            </h3>
+                                            <p class="text-white/50 text-base md:text-lg leading-relaxed mb-8 max-w-md">
+                                                {service.description}
+                                            </p>
+                                            <a href="/services" class="inline-flex items-center gap-3 text-white text-sm font-medium group/link transition-all duration-300 hover:gap-4">
+                                                <span class="w-10 h-10 rounded-full bg-accent/20 border border-accent/30 flex items-center justify-center group-hover/link:bg-accent/30 transition-all duration-300">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-accent">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                                                    </svg>
+                                                </span>
+                                                Descubrir más
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <!-- Preview Panel -->
+                                    <div class="relative overflow-hidden bg-gradient-to-br from-[#162428] to-[#0d1a1d] order-1 md:order-2">
+                                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                            <div class="w-[80%] h-[60%] bg-teal/8 rounded-full blur-[80px]"></div>
+                                        </div>
+                                        <div class="relative h-full p-6 md:p-8 flex items-center justify-center">
+                                            {service.preview_url ? (
+                                                <div class="w-full carousel-preview-wrapper rounded-xl overflow-hidden shadow-2xl shadow-black/40 ring-1 ring-white/10">
+                                                    <WebPreview url={service.preview_url} title={service.title} aspectRatio="16/10" class="border-0" />
+                                                </div>
+                                            ) : (
+                                                <div class="w-full h-full min-h-[20rem] flex items-center justify-center">
+                                                    <div class="text-center">
+                                                        <div class="w-20 h-20 mx-auto mb-4 bg-white/5 rounded-2xl border border-white/10 flex items-center justify-center text-accent">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" /></svg>
+                                                        </div>
+                                                        <p class="text-white/30 text-sm">Próximamente</p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    );
+                        ))
+                    }
+                </div>
+            </div>
 
-                    return (
-                        <BentoGridItem
-                            title={service.title}
-                            description={service.description}
-                            class={className}
-                            icon={service.icon}
-                            header={customHeader}
-                        />
-                    );
-                })
-            }
-        </BentoGrid>
+            <!-- Navigation -->
+            <div class="flex items-center justify-between mt-8 px-2">
+                <div class="flex items-center gap-3" id="carousel-dots">
+                    {
+                        services.map((_: any, i: number) => (
+                            <button
+                                class={`carousel-dot h-1 rounded-full transition-all duration-500 ${i === 0 ? 'bg-accent w-10' : 'bg-white/15 w-6 hover:bg-white/30'}`}
+                                data-index={i}
+                                aria-label={`Ir al servicio ${i + 1}`}
+                            />
+                        ))
+                    }
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="carousel-prev" class="w-11 h-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all duration-300 backdrop-blur-sm" aria-label="Anterior">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                    </button>
+                    <button id="carousel-next" class="w-11 h-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all duration-300 backdrop-blur-sm" aria-label="Siguiente">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
     </Section>
 
     <!-- Responsive Design Section -->
@@ -415,3 +461,114 @@ try {
         animation: fade-in 0.8s ease-out forwards;
     }
 </style>
+
+<script>
+    // Services Carousel
+    const track = document.getElementById('carousel-track');
+    const prevBtn = document.getElementById('carousel-prev');
+    const nextBtn = document.getElementById('carousel-next');
+    const dotsContainer = document.getElementById('carousel-dots');
+    const carousel = document.getElementById('services-carousel');
+
+    if (track && prevBtn && nextBtn && dotsContainer && carousel) {
+        const slides = track.querySelectorAll('.carousel-slide');
+        const dots = dotsContainer.querySelectorAll('.carousel-dot');
+        const totalSlides = slides.length;
+        let currentIndex = 0;
+        let autoPlayInterval: ReturnType<typeof setInterval> | null = null;
+
+        function goToSlide(index: number) {
+            if (index < 0) index = totalSlides - 1;
+            if (index >= totalSlides) index = 0;
+            currentIndex = index;
+
+            // Move track
+            track!.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+            // Update dots
+            dots.forEach((dot, i) => {
+                if (i === currentIndex) {
+                    dot.classList.remove('bg-white/15', 'hover:bg-white/30', 'w-6');
+                    dot.classList.add('bg-accent', 'w-10');
+                } else {
+                    dot.classList.remove('bg-accent', 'w-10');
+                    dot.classList.add('bg-white/15', 'hover:bg-white/30', 'w-6');
+                }
+            });
+
+            // Re-scale iframes in the newly visible slide
+            setTimeout(() => {
+                const activeSlide = slides[currentIndex];
+                activeSlide?.querySelectorAll('.iframe-scaler').forEach((scaler) => {
+                    const iframe = scaler.querySelector('.scaled-iframe') as HTMLElement;
+                    if (!iframe) return;
+                    const containerWidth = (scaler as HTMLElement).offsetWidth;
+                    const containerHeight = (scaler as HTMLElement).offsetHeight;
+                    const scaleX = containerWidth / 1440;
+                    const scaleY = containerHeight / 900;
+                    const scale = Math.min(scaleX, scaleY);
+                    iframe.style.transform = `scale(${scale})`;
+                });
+            }, 100);
+        }
+
+        // Arrow clicks
+        prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+        nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+        // Dot clicks
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                const index = parseInt(dot.getAttribute('data-index') || '0');
+                goToSlide(index);
+            });
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const rect = carousel!.getBoundingClientRect();
+            const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+            if (!isVisible) return;
+
+            if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+            if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+        });
+
+        // Auto-play
+        function startAutoPlay() {
+            autoPlayInterval = setInterval(() => goToSlide(currentIndex + 1), 6000);
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+            }
+        }
+
+        carousel.addEventListener('mouseenter', stopAutoPlay);
+        carousel.addEventListener('mouseleave', startAutoPlay);
+
+        // Touch/swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        track.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        track.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) goToSlide(currentIndex + 1);
+                else goToSlide(currentIndex - 1);
+            }
+        }, { passive: true });
+
+        // Start
+        startAutoPlay();
+        // Initial iframe scale
+        setTimeout(() => goToSlide(0), 500);
+    }
+</script>

@@ -20,11 +20,11 @@ const useAspectRatio = !height;
 ---
 
 <div
-    class={`web-preview-container rounded-2xl overflow-hidden border border-teal/20 bg-dark/80 ${className}`}
+    class={`web-preview-container rounded-2xl overflow-hidden border border-teal/20 bg-dark/80 ${height === "h-full" ? "flex flex-col" : ""} ${className}`}
 >
     <!-- Browser Chrome -->
     <div
-        class="flex items-center gap-2 px-4 py-2.5 bg-dark/90 border-b border-teal/20"
+        class="flex items-center gap-2 px-4 py-2.5 bg-dark/90 border-b border-teal/20 shrink-0"
     >
         <div class="flex gap-1.5">
             <div class="w-2.5 h-2.5 rounded-full bg-red-400/80"></div>
@@ -44,7 +44,7 @@ const useAspectRatio = !height;
 
     <!-- Content -->
     <div
-        class={`relative overflow-hidden ${height || ""}`}
+        class={`relative overflow-hidden ${height === "h-full" ? "flex-1" : height || ""}`}
         style={useAspectRatio ? `aspect-ratio: ${aspectRatio};` : ""}
     >
         {
