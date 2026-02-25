@@ -1,0 +1,1555 @@
+---
+// Maintenance page - standalone, no Layout import to avoid header/footer
+import "@fontsource/inter";
+import { getSiteSettings } from "../lib/supabase";
+
+const settings = await getSiteSettings();
+const contactEmail = settings?.contact_email || "hola@reviseo.com";
+const contactPhone = settings?.contact_phone || "+34 600 000 000";
+const whatsappNumber = contactPhone.replace(/\s/g, "").replace("+", "");
+---
+
+<!doctype html>
+<html lang="es" class="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="description"
+            content="Reviseo - Estamos trabajando para mejorar tu experiencia. Volvemos pronto."
+        />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <title>Mantenimiento | Reviseo</title>
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+
+            *,
+            *::before,
+            *::after {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            :root {
+                --primary: #2a6b6b;
+                --primary-dark: #1e4d4d;
+                --surface: #245656;
+                --accent: #9acd32;
+                --accent-hover: #7cb02a;
+                --teal: #2fb8a8;
+                --teal-light: #3dd4c0;
+                --teal-dark: #259a8c;
+            }
+
+            html,
+            body {
+                height: 100%;
+                overflow: hidden;
+                font-family: "Inter", sans-serif;
+                background: var(--primary-dark);
+                color: white;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+
+            /* ===== MAIN CONTAINER ===== */
+            .maintenance-wrapper {
+                position: relative;
+                width: 100%;
+                height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+            }
+
+            /* ===== ANIMATED BACKGROUND ===== */
+            .bg-gradient {
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(
+                        ellipse 80% 50% at 50% -20%,
+                        rgba(47, 184, 168, 0.15),
+                        transparent
+                    ),
+                    radial-gradient(
+                        ellipse 60% 40% at 80% 80%,
+                        rgba(154, 205, 50, 0.08),
+                        transparent
+                    ),
+                    radial-gradient(
+                        ellipse 50% 50% at 20% 60%,
+                        rgba(47, 184, 168, 0.06),
+                        transparent
+                    ),
+                    linear-gradient(
+                        180deg,
+                        #1a3f3f 0%,
+                        var(--primary-dark) 40%,
+                        #162e2e 100%
+                    );
+            }
+
+            /* Grid pattern overlay */
+            .grid-pattern {
+                position: absolute;
+                inset: 0;
+                background-image:
+                    linear-gradient(
+                        rgba(47, 184, 168, 0.03) 1px,
+                        transparent 1px
+                    ),
+                    linear-gradient(
+                        90deg,
+                        rgba(47, 184, 168, 0.03) 1px,
+                        transparent 1px
+                    );
+                background-size: 60px 60px;
+                animation: gridMove 20s linear infinite;
+            }
+
+            @keyframes gridMove {
+                0% {
+                    transform: translate(0, 0);
+                }
+                100% {
+                    transform: translate(60px, 60px);
+                }
+            }
+
+            /* ===== FLOATING ORB PARTICLES ===== */
+            .orb {
+                position: absolute;
+                border-radius: 50%;
+                filter: blur(60px);
+                opacity: 0.4;
+                pointer-events: none;
+            }
+
+            .orb-1 {
+                width: 300px;
+                height: 300px;
+                background: var(--teal);
+                top: -100px;
+                right: -50px;
+                animation: orbFloat1 8s ease-in-out infinite;
+            }
+
+            .orb-2 {
+                width: 200px;
+                height: 200px;
+                background: var(--accent);
+                bottom: -80px;
+                left: -60px;
+                animation: orbFloat2 10s ease-in-out infinite;
+                opacity: 0.25;
+            }
+
+            .orb-3 {
+                width: 150px;
+                height: 150px;
+                background: var(--teal-light);
+                top: 40%;
+                left: 60%;
+                animation: orbFloat3 12s ease-in-out infinite;
+                opacity: 0.15;
+            }
+
+            @keyframes orbFloat1 {
+                0%,
+                100% {
+                    transform: translate(0, 0) scale(1);
+                }
+                33% {
+                    transform: translate(-40px, 50px) scale(1.1);
+                }
+                66% {
+                    transform: translate(30px, -20px) scale(0.95);
+                }
+            }
+
+            @keyframes orbFloat2 {
+                0%,
+                100% {
+                    transform: translate(0, 0) scale(1);
+                }
+                50% {
+                    transform: translate(60px, -40px) scale(1.15);
+                }
+            }
+
+            @keyframes orbFloat3 {
+                0%,
+                100% {
+                    transform: translate(0, 0) scale(1);
+                }
+                25% {
+                    transform: translate(-30px, -30px) scale(1.1);
+                }
+                75% {
+                    transform: translate(20px, 20px) scale(0.9);
+                }
+            }
+
+            /* ===== FLOATING PARTICLES ===== */
+            .particles {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                overflow: hidden;
+            }
+
+            .particle {
+                position: absolute;
+                border-radius: 50%;
+                pointer-events: none;
+            }
+
+            .particle-dot {
+                width: 3px;
+                height: 3px;
+                background: var(--accent);
+                opacity: 0;
+                animation: particleFloat linear infinite;
+            }
+
+            .particle-ring {
+                width: 8px;
+                height: 8px;
+                border: 1px solid var(--teal);
+                opacity: 0;
+                animation: particleFloat linear infinite;
+            }
+
+            @keyframes particleFloat {
+                0% {
+                    opacity: 0;
+                    transform: translateY(100vh) rotate(0deg);
+                }
+                10% {
+                    opacity: 0.6;
+                }
+                90% {
+                    opacity: 0.6;
+                }
+                100% {
+                    opacity: 0;
+                    transform: translateY(-100px) rotate(720deg);
+                }
+            }
+
+            /* ===== MAIN CONTENT ===== */
+            .content {
+                position: relative;
+                z-index: 10;
+                text-align: center;
+                padding: 2rem;
+                max-width: 680px;
+            }
+
+            /* ===== LOGO ===== */
+            .logo-container {
+                margin-bottom: 2rem;
+                animation: fadeInDown 1s ease-out;
+                user-select: none;
+            }
+
+            .logo {
+                font-size: clamp(3.5rem, 10vw, 6rem);
+                font-weight: 900;
+                letter-spacing: -0.04em;
+                line-height: 1;
+                cursor: default;
+                position: relative;
+                display: inline-block;
+            }
+
+            .logo-revi {
+                color: white;
+                text-shadow: 0 0 40px rgba(255, 255, 255, 0.1);
+            }
+
+            .logo-seo {
+                color: var(--accent);
+                text-shadow: 0 0 60px rgba(154, 205, 50, 0.4);
+                position: relative;
+            }
+
+            .logo-seo::after {
+                content: "";
+                position: absolute;
+                bottom: -4px;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, var(--accent), var(--teal));
+                border-radius: 2px;
+                animation: underlineGlow 3s ease-in-out infinite;
+            }
+
+            @keyframes underlineGlow {
+                0%,
+                100% {
+                    opacity: 0.5;
+                    transform: scaleX(0.8);
+                }
+                50% {
+                    opacity: 1;
+                    transform: scaleX(1);
+                }
+            }
+
+            /* ===== GEAR ICON ===== */
+            .gear-container {
+                margin-bottom: 1.5rem;
+                animation: fadeInUp 1s ease-out 0.2s both;
+            }
+
+            .gear-icon {
+                width: 72px;
+                height: 72px;
+                margin: 0 auto;
+                position: relative;
+            }
+
+            .gear-svg {
+                width: 100%;
+                height: 100%;
+                color: var(--teal);
+                animation: gearSpin 8s linear infinite;
+                filter: drop-shadow(0 0 20px rgba(47, 184, 168, 0.3));
+            }
+
+            .gear-svg-inner {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 36px;
+                height: 36px;
+                transform: translate(-50%, -50%);
+                color: var(--accent);
+                animation: gearSpinReverse 6s linear infinite;
+                filter: drop-shadow(0 0 15px rgba(154, 205, 50, 0.3));
+            }
+
+            @keyframes gearSpin {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+
+            @keyframes gearSpinReverse {
+                0% {
+                    transform: translate(-50%, -50%) rotate(0deg);
+                }
+                100% {
+                    transform: translate(-50%, -50%) rotate(-360deg);
+                }
+            }
+
+            /* ===== HEADING ===== */
+            .heading {
+                font-size: clamp(1.4rem, 4vw, 2.1rem);
+                font-weight: 700;
+                margin-bottom: 0.75rem;
+                animation: fadeInUp 1s ease-out 0.4s both;
+                letter-spacing: -0.02em;
+            }
+
+            .heading-gradient {
+                background: linear-gradient(
+                    135deg,
+                    #ffffff 0%,
+                    var(--teal-light) 50%,
+                    var(--accent) 100%
+                );
+                background-size: 200% auto;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                animation: gradientFlow 4s ease-in-out infinite;
+            }
+
+            @keyframes gradientFlow {
+                0%,
+                100% {
+                    background-position: 0% center;
+                }
+                50% {
+                    background-position: 100% center;
+                }
+            }
+
+            /* ===== DESCRIPTION ===== */
+            .description {
+                font-size: 1rem;
+                color: rgba(255, 255, 255, 0.55);
+                line-height: 1.7;
+                margin-bottom: 2rem;
+                animation: fadeInUp 1s ease-out 0.6s both;
+                font-weight: 300;
+            }
+
+            /* ===== PROGRESS BAR ===== */
+            .progress-wrapper {
+                margin-bottom: 2rem;
+                animation: fadeInUp 1s ease-out 0.8s both;
+            }
+
+            .progress-label {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 0.6rem;
+                font-size: 0.75rem;
+                color: rgba(255, 255, 255, 0.4);
+                text-transform: uppercase;
+                letter-spacing: 0.15em;
+                font-weight: 500;
+            }
+
+            .progress-bar {
+                width: 100%;
+                height: 4px;
+                background: rgba(255, 255, 255, 0.06);
+                border-radius: 4px;
+                overflow: hidden;
+                position: relative;
+            }
+
+            .progress-fill {
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(90deg, var(--teal), var(--accent));
+                border-radius: 4px;
+                position: relative;
+                animation: progressGrow 3s ease-out 1.2s forwards;
+                box-shadow: 0 0 20px rgba(154, 205, 50, 0.4);
+            }
+
+            .progress-fill::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                right: 0;
+                width: 30px;
+                height: 100%;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.6)
+                );
+                animation: progressShimmer 2s ease-in-out infinite;
+            }
+
+            @keyframes progressGrow {
+                0% {
+                    width: 0%;
+                }
+                100% {
+                    width: 72%;
+                }
+            }
+
+            @keyframes progressShimmer {
+                0%,
+                100% {
+                    opacity: 0;
+                    transform: translateX(-20px);
+                }
+                50% {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+
+            /* ===== STATUS BADGES ===== */
+            .status-badges {
+                display: flex;
+                gap: 0.75rem;
+                justify-content: center;
+                flex-wrap: wrap;
+                animation: fadeInUp 1s ease-out 1s both;
+                margin-bottom: 2rem;
+            }
+
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.45rem 0.9rem;
+                border-radius: 100px;
+                font-size: 0.7rem;
+                font-weight: 500;
+                letter-spacing: 0.02em;
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                transition: all 0.3s ease;
+            }
+
+            .badge:hover {
+                transform: translateY(-2px);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+
+            .badge-teal {
+                background: rgba(47, 184, 168, 0.1);
+                color: var(--teal-light);
+            }
+
+            .badge-accent {
+                background: rgba(154, 205, 50, 0.1);
+                color: var(--accent);
+            }
+
+            .badge-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                animation: pulseDot 2s ease-in-out infinite;
+            }
+
+            .badge-teal .badge-dot {
+                background: var(--teal-light);
+                box-shadow: 0 0 8px var(--teal-light);
+            }
+
+            .badge-accent .badge-dot {
+                background: var(--accent);
+                box-shadow: 0 0 8px var(--accent);
+            }
+
+            @keyframes pulseDot {
+                0%,
+                100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                50% {
+                    opacity: 0.5;
+                    transform: scale(0.8);
+                }
+            }
+
+            /* ===== CONTACT CTA SECTION ===== */
+            .contact-section {
+                animation: fadeInUp 1s ease-out 1.1s both;
+                margin-bottom: 1.5rem;
+            }
+
+            .contact-title {
+                font-size: 0.75rem;
+                color: rgba(255, 255, 255, 0.35);
+                text-transform: uppercase;
+                letter-spacing: 0.15em;
+                font-weight: 500;
+                margin-bottom: 1rem;
+            }
+
+            .contact-buttons {
+                display: flex;
+                gap: 0.75rem;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .contact-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.6rem;
+                padding: 0.7rem 1.3rem;
+                border-radius: 100px;
+                font-size: 0.8rem;
+                font-weight: 600;
+                text-decoration: none;
+                border: 1px solid;
+                cursor: pointer;
+                transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                position: relative;
+                overflow: hidden;
+                backdrop-filter: blur(10px);
+            }
+
+            .contact-btn::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                opacity: 0;
+                transition: opacity 0.4s ease;
+                border-radius: inherit;
+            }
+
+            .contact-btn:hover {
+                transform: translateY(-3px) scale(1.03);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            }
+
+            .contact-btn:active {
+                transform: translateY(-1px) scale(1.01);
+            }
+
+            .contact-btn svg {
+                width: 18px;
+                height: 18px;
+                flex-shrink: 0;
+                transition: transform 0.3s ease;
+            }
+
+            .contact-btn:hover svg {
+                transform: scale(1.15);
+            }
+
+            /* WhatsApp */
+            .btn-whatsapp {
+                background: rgba(37, 211, 102, 0.12);
+                border-color: rgba(37, 211, 102, 0.25);
+                color: #25d366;
+            }
+
+            .btn-whatsapp::before {
+                background: linear-gradient(
+                    135deg,
+                    rgba(37, 211, 102, 0.2),
+                    rgba(37, 211, 102, 0.05)
+                );
+            }
+
+            .btn-whatsapp:hover {
+                border-color: rgba(37, 211, 102, 0.5);
+                box-shadow: 0 8px 30px rgba(37, 211, 102, 0.2);
+            }
+
+            .btn-whatsapp:hover::before {
+                opacity: 1;
+            }
+
+            /* Email */
+            .btn-email {
+                background: rgba(47, 184, 168, 0.12);
+                border-color: rgba(47, 184, 168, 0.25);
+                color: var(--teal-light);
+            }
+
+            .btn-email::before {
+                background: linear-gradient(
+                    135deg,
+                    rgba(47, 184, 168, 0.2),
+                    rgba(47, 184, 168, 0.05)
+                );
+            }
+
+            .btn-email:hover {
+                border-color: rgba(47, 184, 168, 0.5);
+                box-shadow: 0 8px 30px rgba(47, 184, 168, 0.2);
+            }
+
+            .btn-email:hover::before {
+                opacity: 1;
+            }
+
+            /* Chatbot */
+            .btn-chatbot {
+                background: rgba(154, 205, 50, 0.12);
+                border-color: rgba(154, 205, 50, 0.25);
+                color: var(--accent);
+                /* This is a button, not a link */
+            }
+
+            .btn-chatbot::before {
+                background: linear-gradient(
+                    135deg,
+                    rgba(154, 205, 50, 0.2),
+                    rgba(154, 205, 50, 0.05)
+                );
+            }
+
+            .btn-chatbot:hover {
+                border-color: rgba(154, 205, 50, 0.5);
+                box-shadow: 0 8px 30px rgba(154, 205, 50, 0.2);
+            }
+
+            .btn-chatbot:hover::before {
+                opacity: 1;
+            }
+
+            /* ===== BOTTOM INFO ===== */
+            .bottom-info {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 1.5rem;
+                animation: fadeInUp 1s ease-out 1.3s both;
+            }
+
+            .bottom-link {
+                color: rgba(255, 255, 255, 0.3);
+                font-size: 0.8rem;
+                text-decoration: none;
+                transition: all 0.3s ease;
+                font-weight: 400;
+            }
+
+            .bottom-link:hover {
+                color: var(--accent);
+            }
+
+            .divider-dot {
+                width: 3px;
+                height: 3px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.15);
+            }
+
+            /* ===== SECRET BYPASS BUTTON ===== */
+            .secret-trigger {
+                display: inline;
+                cursor: default;
+                user-select: none;
+                color: var(--accent);
+            }
+
+            /* ===== ANIMATIONS ===== */
+            @keyframes fadeInDown {
+                0% {
+                    opacity: 0;
+                    transform: translateY(-30px);
+                }
+                100% {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            @keyframes fadeInUp {
+                0% {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                100% {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* ===== PULSE LINE ===== */
+            .pulse-line {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 2px;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    var(--teal),
+                    var(--accent),
+                    var(--teal),
+                    transparent
+                );
+                background-size: 200% 100%;
+                animation: pulseLineMove 3s ease-in-out infinite;
+                opacity: 0.6;
+            }
+
+            @keyframes pulseLineMove {
+                0%,
+                100% {
+                    background-position: -200% 0;
+                }
+                50% {
+                    background-position: 200% 0;
+                }
+            }
+
+            /* ===== TOP ACCENT LINE ===== */
+            .top-line {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(
+                    90deg,
+                    var(--accent),
+                    var(--teal),
+                    var(--accent)
+                );
+                background-size: 200% 100%;
+                animation: topLineMove 4s linear infinite;
+            }
+
+            @keyframes topLineMove {
+                0% {
+                    background-position: 0% 0;
+                }
+                100% {
+                    background-position: 200% 0;
+                }
+            }
+
+            /* ===== Vignette ===== */
+            .vignette {
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(
+                    ellipse at center,
+                    transparent 50%,
+                    rgba(0, 0, 0, 0.4) 100%
+                );
+                pointer-events: none;
+            }
+
+            /* ===== CHATBOT PANEL (embedded mini-chat) ===== */
+            .chatbot-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 100;
+                background: rgba(0, 0, 0, 0.6);
+                backdrop-filter: blur(8px);
+                align-items: center;
+                justify-content: center;
+                animation: fadeIn 0.3s ease-out;
+            }
+
+            .chatbot-overlay.open {
+                display: flex;
+            }
+
+            .chatbot-modal {
+                background: linear-gradient(
+                    145deg,
+                    #1a3f3f,
+                    var(--primary-dark)
+                );
+                border: 1px solid rgba(47, 184, 168, 0.2);
+                border-radius: 1.5rem;
+                width: 380px;
+                max-width: calc(100vw - 2rem);
+                max-height: 80vh;
+                overflow: hidden;
+                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+                transform: scale(0.95) translateY(20px);
+                opacity: 0;
+                animation: modalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.1s
+                    forwards;
+            }
+
+            @keyframes modalIn {
+                to {
+                    transform: scale(1) translateY(0);
+                    opacity: 1;
+                }
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                }
+                to {
+                    opacity: 1;
+                }
+            }
+
+            .chat-header {
+                background: linear-gradient(
+                    135deg,
+                    rgba(47, 184, 168, 0.2),
+                    rgba(154, 205, 50, 0.1)
+                );
+                padding: 1.25rem 1.5rem;
+                border-bottom: 1px solid rgba(47, 184, 168, 0.15);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .chat-header-info {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .chat-avatar {
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, var(--teal), var(--accent));
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.9rem;
+            }
+
+            .chat-header-text h3 {
+                font-size: 0.9rem;
+                font-weight: 600;
+                color: white;
+            }
+
+            .chat-header-text p {
+                font-size: 0.7rem;
+                color: rgba(255, 255, 255, 0.5);
+            }
+
+            .chat-close {
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+            .chat-close:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+            }
+
+            .chat-body {
+                padding: 1.5rem;
+                overflow-y: auto;
+                max-height: 300px;
+            }
+
+            .chat-bubble-bot {
+                background: rgba(47, 184, 168, 0.1);
+                border: 1px solid rgba(47, 184, 168, 0.15);
+                border-radius: 1rem 1rem 1rem 0.25rem;
+                padding: 0.8rem 1rem;
+                font-size: 0.85rem;
+                color: rgba(255, 255, 255, 0.8);
+                line-height: 1.6;
+                margin-bottom: 1rem;
+                animation: bubbleIn 0.4s ease-out;
+            }
+
+            @keyframes bubbleIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .chat-options {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .chat-option-btn {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                padding: 0.65rem 1rem;
+                border-radius: 0.75rem;
+                background: rgba(154, 205, 50, 0.08);
+                border: 1px solid rgba(154, 205, 50, 0.15);
+                color: var(--accent);
+                font-size: 0.8rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                text-decoration: none;
+            }
+
+            .chat-option-btn:hover {
+                background: rgba(154, 205, 50, 0.15);
+                border-color: rgba(154, 205, 50, 0.3);
+                transform: translateX(4px);
+            }
+
+            .chat-option-btn svg {
+                width: 16px;
+                height: 16px;
+                flex-shrink: 0;
+            }
+
+            .chat-input-area {
+                border-top: 1px solid rgba(47, 184, 168, 0.15);
+                padding: 1rem 1.25rem;
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            .chat-input {
+                flex: 1;
+                padding: 0.6rem 1rem;
+                border-radius: 100px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                color: white;
+                font-size: 0.8rem;
+                outline: none;
+                font-family: "Inter", sans-serif;
+                transition: all 0.3s ease;
+            }
+
+            .chat-input:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 2px rgba(154, 205, 50, 0.15);
+            }
+
+            .chat-input::placeholder {
+                color: rgba(255, 255, 255, 0.3);
+            }
+
+            .chat-send {
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--accent);
+                border: none;
+                color: var(--primary-dark);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                flex-shrink: 0;
+            }
+
+            .chat-send:hover {
+                background: var(--accent-hover);
+                transform: scale(1.1);
+            }
+
+            /* ===== RESPONSIVE ===== */
+            @media (max-width: 640px) {
+                .content {
+                    padding: 1.25rem;
+                }
+
+                .gear-icon {
+                    width: 56px;
+                    height: 56px;
+                }
+
+                .gear-svg-inner {
+                    width: 28px;
+                    height: 28px;
+                }
+
+                .description {
+                    font-size: 0.9rem;
+                }
+
+                .status-badges {
+                    gap: 0.5rem;
+                }
+
+                .contact-buttons {
+                    flex-direction: column;
+                    align-items: center;
+                }
+
+                .contact-btn {
+                    width: 100%;
+                    max-width: 260px;
+                    justify-content: center;
+                }
+
+                .bottom-info {
+                    flex-direction: column;
+                    gap: 0.5rem;
+                }
+
+                .divider-dot {
+                    display: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="maintenance-wrapper">
+            <!-- Animated Background -->
+            <div class="bg-gradient"></div>
+            <div class="grid-pattern"></div>
+
+            <!-- Floating Orbs -->
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+
+            <!-- Floating Particles -->
+            <div class="particles" id="particles"></div>
+
+            <!-- Vignette -->
+            <div class="vignette"></div>
+
+            <!-- Top accent line -->
+            <div class="top-line"></div>
+
+            <!-- Main Content -->
+            <div class="content">
+                <!-- Logo (5 clicks = access) -->
+                <div class="logo-container">
+                    <div class="logo" id="logo-secret">
+                        <span class="logo-revi">revi</span><span
+                            class="logo-seo secret-trigger">seo</span
+                        >
+                    </div>
+                </div>
+
+                <!-- Gear Animation -->
+                <div class="gear-container">
+                    <div class="gear-icon">
+                        <!-- Outer gear -->
+                        <svg
+                            class="gear-svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"
+                            ></path>
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"></path>
+                        </svg>
+                        <!-- Inner gear -->
+                        <svg
+                            class="gear-svg-inner"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M4.5 12a7.5 7.5 0 0 0 15 0m-15 0a7.5 7.5 0 1 1 15 0m-15 0H3m16.5 0H21m-1.5 0H12m-8.457 3.077 1.41-.513m14.095-5.13 1.41-.513M5.106 17.785l1.15-.964m11.49-9.642 1.15-.964M7.501 19.795l.75-1.3m7.5-12.99.75-1.3m-6.063 16.658.26-1.477m2.605-14.772.26-1.477m-2.071 17.052-.394-1.44m5.16-13.224-.394-1.44"
+                            ></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Heading -->
+                <h1 class="heading">
+                    <span class="heading-gradient"
+                        >Estamos mejorando tu experiencia</span
+                    >
+                </h1>
+
+                <!-- Description -->
+                <p class="description">
+                    Nuestro equipo está trabajando en mejoras importantes para
+                    ofrecerte la mejor experiencia web posible. Volveremos muy
+                    pronto.
+                </p>
+
+                <!-- Progress bar -->
+                <div class="progress-wrapper">
+                    <div class="progress-label">
+                        <span>Progreso</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Status badges -->
+                <div class="status-badges">
+                    <div class="badge badge-teal">
+                        <span class="badge-dot"></span>
+                        Optimizando rendimiento
+                    </div>
+                    <div class="badge badge-accent">
+                        <span class="badge-dot"></span>
+                        Nuevas funcionalidades
+                    </div>
+                </div>
+
+                <!-- Contact Buttons -->
+                <div class="contact-section">
+                    <p class="contact-title">¿Necesitas algo? Hablemos</p>
+                    <div class="contact-buttons">
+                        <!-- WhatsApp -->
+                        <a
+                            href={`https://wa.me/${whatsappNumber}?text=Hola%20Reviseo%2C%20me%20interesa%20vuestros%20servicios`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="contact-btn btn-whatsapp"
+                        >
+                            <svg fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"
+                                ></path>
+                            </svg>
+                            WhatsApp
+                        </a>
+
+                        <!-- Email -->
+                        <a
+                            href={`mailto:${contactEmail}`}
+                            class="contact-btn btn-email"
+                        >
+                            <svg
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="1.5"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+                                ></path>
+                            </svg>
+                            Email
+                        </a>
+
+                        <!-- Chatbot -->
+                        <button
+                            class="contact-btn btn-chatbot"
+                            id="open-chatbot"
+                        >
+                            <svg
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="1.5"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z"
+                                ></path>
+                            </svg>
+                            Chatbot
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bottom info -->
+                <div class="bottom-info">
+                    <span class="bottom-link">reviseo.es</span>
+                    <div class="divider-dot"></div>
+                    <span class="bottom-link">Volveremos pronto</span>
+                </div>
+            </div>
+
+            <!-- Bottom pulse line -->
+            <div class="pulse-line"></div>
+        </div>
+
+        <!-- Chatbot Modal (Inline on maintenance) -->
+        <div class="chatbot-overlay" id="chatbot-overlay">
+            <div class="chatbot-modal">
+                <div class="chat-header">
+                    <div class="chat-header-info">
+                        <div class="chat-avatar">💬</div>
+                        <div class="chat-header-text">
+                            <h3>Reviseo Chat</h3>
+                            <p>Normalmente respondemos al instante</p>
+                        </div>
+                    </div>
+                    <button class="chat-close" id="close-chatbot">
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M6 18 18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="chat-body" id="chat-body">
+                    <div class="chat-bubble-bot">
+                        ¡Hola! 👋 Estamos realizando mejoras en la web, pero
+                        seguimos disponibles para ayudarte. ¿Cómo podemos
+                        echarte una mano?
+                    </div>
+                    <div class="chat-options">
+                        <a
+                            href={`https://wa.me/${whatsappNumber}?text=Hola%20Reviseo%2C%20vi%20que%20estáis%20en%20mantenimiento.%20Me%20gustaría%20saber%20más%20sobre%20vuestros%20servicios.`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="chat-option-btn"
+                        >
+                            <svg fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"
+                                ></path>
+                            </svg>
+                            Escribir por WhatsApp
+                        </a>
+                        <a
+                            href={`mailto:${contactEmail}?subject=Consulta%20desde%20web%20en%20mantenimiento`}
+                            class="chat-option-btn"
+                        >
+                            <svg
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="1.5"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+                                ></path>
+                            </svg>
+                            Enviar un email
+                        </a>
+                        <button
+                            class="chat-option-btn"
+                            id="start-quick-message"
+                        >
+                            <svg
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="1.5"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"
+                                ></path>
+                            </svg>
+                            Dejar un mensaje rápido
+                        </button>
+                    </div>
+                </div>
+                <div
+                    class="chat-input-area"
+                    id="chat-input-area"
+                    style="display: none;"
+                >
+                    <input
+                        type="text"
+                        class="chat-input"
+                        id="chat-input"
+                        placeholder="Escribe tu mensaje..."
+                    />
+                    <button class="chat-send" id="chat-send-btn">
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"
+                            ></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script define:vars={{ contactEmail }}>
+            // ===== FLOATING PARTICLES =====
+            (function createParticles() {
+                const container = document.getElementById("particles");
+                if (!container) return;
+
+                const particleCount = 25;
+
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement("div");
+                    const isDot = Math.random() > 0.4;
+                    particle.classList.add(
+                        "particle",
+                        isDot ? "particle-dot" : "particle-ring",
+                    );
+
+                    particle.style.left = Math.random() * 100 + "%";
+                    particle.style.animationDelay = Math.random() * 15 + "s";
+                    particle.style.animationDuration =
+                        10 + Math.random() * 20 + "s";
+
+                    if (isDot) {
+                        const size = 2 + Math.random() * 3;
+                        particle.style.width = size + "px";
+                        particle.style.height = size + "px";
+                    } else {
+                        const size = 5 + Math.random() * 8;
+                        particle.style.width = size + "px";
+                        particle.style.height = size + "px";
+                    }
+
+                    container.appendChild(particle);
+                }
+            })();
+
+            // ===== PROGRESS ANIMATION =====
+            (function animateProgress() {
+                const percentEl = document.getElementById("progress-percent");
+                if (!percentEl) return;
+
+                let current = 0;
+                const target = 72;
+                const startDelay = 1200;
+
+                setTimeout(() => {
+                    const interval = setInterval(() => {
+                        current++;
+                        percentEl.textContent = current + "%";
+                        if (current >= target) {
+                            clearInterval(interval);
+                        }
+                    }, 30);
+                }, startDelay);
+            })();
+
+            // ===== SECRET BYPASS - 5 FAST CLICKS ON LOGO =====
+            (function setupSecretBypass() {
+                const logo = document.getElementById("logo-secret");
+                if (!logo) return;
+
+                let clickCount = 0;
+                let clickTimer = null;
+
+                logo.addEventListener("click", () => {
+                    clickCount++;
+
+                    if (clickTimer) clearTimeout(clickTimer);
+
+                    if (clickCount >= 5) {
+                        // Set bypass cookie (valid for 24 hours)
+                        const expires = new Date();
+                        expires.setTime(
+                            expires.getTime() + 24 * 60 * 60 * 1000,
+                        );
+                        document.cookie = `maintenance_bypass=reviseo_access_2024;expires=${expires.toUTCString()};path=/;SameSite=Lax`;
+
+                        // Brief visual feedback
+                        logo.style.transition = "all 0.5s ease";
+                        logo.style.filter =
+                            "drop-shadow(0 0 30px rgba(154, 205, 50, 0.8))";
+                        logo.style.transform = "scale(1.1)";
+
+                        setTimeout(() => {
+                            window.location.href = "/";
+                        }, 600);
+
+                        clickCount = 0;
+                        return;
+                    }
+
+                    clickTimer = setTimeout(() => {
+                        clickCount = 0;
+                    }, 1200);
+                });
+            })();
+
+            // ===== CHATBOT MODAL =====
+            (function setupChatbot() {
+                const openBtn = document.getElementById("open-chatbot");
+                const overlay = document.getElementById("chatbot-overlay");
+                const closeBtn = document.getElementById("close-chatbot");
+                const quickMsgBtn = document.getElementById(
+                    "start-quick-message",
+                );
+                const inputArea = document.getElementById("chat-input-area");
+                const chatInput = document.getElementById("chat-input");
+                const sendBtn = document.getElementById("chat-send-btn");
+                const chatBody = document.getElementById("chat-body");
+
+                if (!openBtn || !overlay || !closeBtn) return;
+
+                openBtn.addEventListener("click", () => {
+                    overlay.classList.add("open");
+                });
+
+                closeBtn.addEventListener("click", () => {
+                    overlay.classList.remove("open");
+                });
+
+                overlay.addEventListener("click", (e) => {
+                    if (e.target === overlay) {
+                        overlay.classList.remove("open");
+                    }
+                });
+
+                // Quick message mode
+                if (quickMsgBtn && inputArea && chatBody) {
+                    quickMsgBtn.addEventListener("click", () => {
+                        // Hide options, show input
+                        const options = chatBody.querySelector(".chat-options");
+                        if (options) options.style.display = "none";
+
+                        // Add new bot message
+                        const newBubble = document.createElement("div");
+                        newBubble.className = "chat-bubble-bot";
+                        newBubble.textContent =
+                            "¡Perfecto! Escribe tu mensaje y nombre abajo. Te responderemos por email lo antes posible 📩";
+                        chatBody.appendChild(newBubble);
+
+                        inputArea.style.display = "flex";
+                        chatInput.focus();
+                    });
+                }
+
+                // Send message
+                function sendMessage() {
+                    const msg = chatInput.value.trim();
+                    if (!msg) return;
+
+                    // Replace input area with thank you
+                    inputArea.style.display = "none";
+
+                    const userBubble = document.createElement("div");
+                    userBubble.style.cssText =
+                        "text-align: right; margin-bottom: 1rem;";
+                    userBubble.innerHTML = `<div style="display: inline-block; background: rgba(154,205,50,0.15); border: 1px solid rgba(154,205,50,0.25); border-radius: 1rem 1rem 0.25rem 1rem; padding: 0.8rem 1rem; font-size: 0.85rem; color: rgba(255,255,255,0.8); max-width: 85%;">${msg}</div>`;
+                    chatBody.appendChild(userBubble);
+
+                    setTimeout(() => {
+                        const thanksBubble = document.createElement("div");
+                        thanksBubble.className = "chat-bubble-bot";
+                        thanksBubble.textContent =
+                            "¡Mensaje recibido! ✅ Te responderemos pronto. ¡Gracias por tu interés!";
+                        chatBody.appendChild(thanksBubble);
+                        chatBody.scrollTop = chatBody.scrollHeight;
+                    }, 800);
+
+                    // Send via email (mailto fallback)
+                    const mailtoLink = `mailto:${contactEmail}?subject=Mensaje%20desde%20mantenimiento&body=${encodeURIComponent(msg)}`;
+                    window.open(mailtoLink, "_blank");
+                }
+
+                if (sendBtn) {
+                    sendBtn.addEventListener("click", sendMessage);
+                }
+                if (chatInput) {
+                    chatInput.addEventListener("keypress", (e) => {
+                        if (e.key === "Enter") sendMessage();
+                    });
+                }
+            })();
+        </script>
+    </body>
+</html>
