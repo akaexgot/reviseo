@@ -1,0 +1,120 @@
+---
+import Button from "./ui/Button.astro";
+
+const navItems = [
+    { label: "Inicio", href: "/" },
+    { label: "Servicios", href: "/services" },
+    { label: "Portfolio", href: "/portfolio" },
+    { label: "Sobre Nosotros", href: "/about" },
+    { label: "Blog", href: "/blog" },
+];
+---
+
+<header
+    class="fixed w-full top-4 z-50 px-4 sm:px-6 lg:px-8 animate-fade-in-down"
+    style="animation-delay: 0.1s;"
+>
+    <div
+        class="max-w-5xl mx-auto bg-dark/80 backdrop-blur-xl border border-teal/20 rounded-2xl shadow-2xl transition-all duration-500 hover:shadow-teal/10 hover:border-teal/40"
+    >
+        <div class="flex items-center justify-between h-14 px-4 sm:px-6">
+            <!-- Logo con colores corporativos y animación -->
+            <a
+                href="/"
+                class="text-xl font-bold tracking-tighter flex items-center gap-0 group"
+            >
+                <span
+                    class="text-white group-hover:text-white/90 transition-colors duration-300 group-hover:-translate-x-0.5 transform"
+                    >revi</span
+                ><span
+                    class="text-accent group-hover:text-accent-hover transition-all duration-300 group-hover:translate-x-0.5 transform group-hover:scale-110"
+                    >seo</span
+                >
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex items-center gap-6">
+                {
+                    navItems.map((item, i) => (
+                        <a
+                            href={item.href}
+                            class="text-sm font-medium text-white/70 hover:text-accent transition-all duration-300 relative group"
+                            style={`animation-delay: ${0.1 * (i + 1)}s;`}
+                        >
+                            {item.label}
+                            <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-full" />
+                        </a>
+                    ))
+                }
+            </nav>
+
+            <!-- CTA & Mobile Toggle -->
+            <div class="flex items-center gap-4">
+                <Button
+                    href="/contact"
+                    size="sm"
+                    class="hidden md:inline-flex bg-accent text-dark hover:bg-accent-hover border-none shadow-lg shadow-accent/20 font-semibold hover:scale-105 hover:shadow-accent/40 transition-all duration-300"
+                >
+                    Contacto
+                </Button>
+
+                <button
+                    id="mobile-menu-btn"
+                    class="md:hidden p-2 text-white/70 hover:text-accent transition-all duration-300 hover:rotate-90"
+                    aria-label="Abrir menú"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="1.5"
+                        stroke="currentColor"
+                        class="w-6 h-6"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                        ></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu con animación -->
+        <div
+            id="mobile-menu"
+            class="hidden md:hidden border-t border-teal/20 p-4 space-y-2 animate-fade-in-down"
+        >
+            {
+                navItems.map((item, i) => (
+                    <a
+                        href={item.href}
+                        class="block text-sm font-medium text-white/70 hover:text-accent py-2 transition-all duration-300 hover:translate-x-2 transform"
+                        style={`animation-delay: ${0.05 * i}s;`}
+                    >
+                        {item.label}
+                    </a>
+                ))
+            }
+            <Button
+                href="/contact"
+                class="w-full justify-center mt-4 bg-accent text-dark hover:bg-accent-hover font-semibold hover:scale-105 transition-all duration-300"
+            >
+                Contacto
+            </Button>
+        </div>
+    </div>
+</header>
+
+<script>
+    const mobileBtn = document.getElementById("mobile-menu-btn");
+    const mobileMenu = document.getElementById("mobile-menu");
+
+    mobileBtn?.addEventListener("click", () => {
+        mobileMenu?.classList.toggle("hidden");
+        // Animar el botón
+        mobileBtn.classList.add("rotate-180");
+        setTimeout(() => mobileBtn?.classList.remove("rotate-180"), 300);
+    });
+</script>

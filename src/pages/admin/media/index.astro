@@ -1,0 +1,440 @@
+---
+export const prerender = false;
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { getMedia } from "../../../lib/supabase";
+
+const media = (await getMedia()) || [];
+---
+
+<AdminLayout title="Media Library" activeSection="media">
+    <div class="space-y-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-white">
+                    Biblioteca de Medios
+                </h2>
+                <p class="text-slate-400 mt-1">
+                    Gestiona las imágenes y archivos del sitio
+                </p>
+            </div>
+            <button
+                id="upload-btn"
+                class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                    class="w-5 h-5"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
+                    ></path>
+                </svg>
+                Subir Archivo
+            </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex gap-4">
+            <select
+                id="folder-filter"
+                class="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+            >
+                <option value="">Todas las carpetas</option>
+                <option value="general">General</option>
+                <option value="services">Servicios</option>
+                <option value="projects">Proyectos</option>
+                <option value="blog">Blog</option>
+                <option value="team">Equipo</option>
+            </select>
+
+            <div class="flex-1"></div>
+
+            <div class="flex gap-2">
+                <button
+                    id="grid-view"
+                    class="p-2 bg-emerald-500/20 text-emerald-400 rounded-lg"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="1.5"
+                        stroke="currentColor"
+                        class="w-5 h-5"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"
+                        ></path>
+                    </svg>
+                </button>
+                <button
+                    id="list-view"
+                    class="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="1.5"
+                        stroke="currentColor"
+                        class="w-5 h-5"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"
+                        ></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Media Grid -->
+        <div
+            id="media-grid"
+            class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4"
+        >
+            {
+                media.map((m: any) => (
+                    <div
+                        class="media-item group relative bg-slate-800 rounded-xl overflow-hidden border border-slate-700 hover:border-emerald-500/50 transition-colors cursor-pointer"
+                        data-id={m.id}
+                        data-url={m.file_url}
+                    >
+                        <div class="aspect-square">
+                            {m.file_type?.startsWith("image/") ? (
+                                <img
+                                    src={m.file_url}
+                                    alt={m.alt_text || m.original_name}
+                                    class="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <div class="w-full h-full flex items-center justify-center bg-slate-700">
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke-width="1.5"
+                                        stroke="currentColor"
+                                        class="w-10 h-10 text-slate-400"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
+                                        />
+                                    </svg>
+                                </div>
+                            )}
+                        </div>
+
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                            <button
+                                class="copy-url p-2 bg-white/20 hover:bg-white/30 rounded-lg text-white transition-colors"
+                                title="Copiar URL"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke-width="1.5"
+                                    stroke="currentColor"
+                                    class="w-5 h-5"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                class="delete-media p-2 bg-red-500/20 hover:bg-red-500/30 rounded-lg text-red-400 transition-colors"
+                                title="Eliminar"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke-width="1.5"
+                                    stroke="currentColor"
+                                    class="w-5 h-5"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0c-.34-.059-.68-.114-1.022-.165m0 0a48.11 48.11 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+                                    />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
+                            <p class="text-xs text-white truncate">
+                                {m.original_name}
+                            </p>
+                            <p class="text-xs text-slate-400">{m.folder}</p>
+                        </div>
+                    </div>
+                ))
+            }
+        </div>
+
+        {
+            media.length === 0 && (
+                <div class="text-center py-12 bg-slate-800/50 rounded-xl border border-slate-700">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="1.5"
+                        stroke="currentColor"
+                        class="w-12 h-12 text-slate-500 mx-auto mb-4"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"
+                        />
+                    </svg>
+                    <p class="text-slate-400">
+                        No hay archivos en la biblioteca. Sube el primero.
+                    </p>
+                </div>
+            )
+        }
+    </div>
+
+    <!-- Upload Modal -->
+    <div
+        id="upload-modal"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
+    >
+        <div
+            class="bg-slate-800 rounded-xl w-full max-w-md border border-slate-700"
+        >
+            <div class="p-6 border-b border-slate-700">
+                <h3 class="text-xl font-semibold text-white">Subir Archivo</h3>
+            </div>
+            <form id="upload-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1"
+                        >Archivo</label
+                    >
+                    <div
+                        class="border-2 border-dashed border-slate-600 rounded-lg p-8 text-center hover:border-emerald-500/50 transition-colors cursor-pointer"
+                        id="drop-zone"
+                    >
+                        <input
+                            type="file"
+                            id="file-input"
+                            class="hidden"
+                            accept="image/*"
+                        />
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-10 h-10 text-slate-500 mx-auto mb-2"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
+                            ></path>
+                        </svg>
+                        <p class="text-slate-400 text-sm">
+                            Haz clic o arrastra un archivo aquí
+                        </p>
+                        <p
+                            id="file-name"
+                            class="text-emerald-400 text-sm mt-2 hidden"
+                        >
+                        </p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1"
+                        >Texto alternativo</label
+                    >
+                    <input
+                        type="text"
+                        id="alt_text"
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                        placeholder="Descripción de la imagen"
+                    />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1"
+                        >Carpeta</label
+                    >
+                    <select
+                        id="folder"
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                    >
+                        <option value="general">General</option>
+                        <option value="services">Servicios</option>
+                        <option value="projects">Proyectos</option>
+                        <option value="blog">Blog</option>
+                        <option value="team">Equipo</option>
+                    </select>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4">
+                    <button
+                        type="button"
+                        id="cancel-upload"
+                        class="px-4 py-2 text-slate-300 hover:text-white transition-colors"
+                        >Cancelar</button
+                    >
+                    <button
+                        type="submit"
+                        id="submit-upload"
+                        class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled>Subir</button
+                    >
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const uploadModal = document.getElementById("upload-modal");
+        const uploadForm = document.getElementById("upload-form");
+        const fileInput = document.getElementById("file-input");
+        const dropZone = document.getElementById("drop-zone");
+        const fileName = document.getElementById("file-name");
+        const submitBtn = document.getElementById("submit-upload");
+
+        // Open upload modal
+        document.getElementById("upload-btn")?.addEventListener("click", () => {
+            uploadModal.classList.remove("hidden");
+        });
+
+        // Close upload modal
+        document
+            .getElementById("cancel-upload")
+            ?.addEventListener("click", () => {
+                uploadModal.classList.add("hidden");
+                uploadForm.reset();
+                fileName.classList.add("hidden");
+                submitBtn.disabled = true;
+            });
+
+        // Handle file selection
+        dropZone?.addEventListener("click", () => fileInput.click());
+
+        fileInput?.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                fileName.textContent = file.name;
+                fileName.classList.remove("hidden");
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Handle drag and drop
+        dropZone?.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZone.classList.add("border-emerald-500");
+        });
+
+        dropZone?.addEventListener("dragleave", () => {
+            dropZone.classList.remove("border-emerald-500");
+        });
+
+        dropZone?.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("border-emerald-500");
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                fileName.textContent = files[0].name;
+                fileName.classList.remove("hidden");
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Handle upload
+        uploadForm?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append(
+                "alt_text",
+                document.getElementById("alt_text").value,
+            );
+            formData.append("folder", document.getElementById("folder").value);
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Subiendo...";
+
+            try {
+                const res = await fetch("/api/media/upload", {
+                    method: "POST",
+                    body: formData,
+                });
+
+                if (res.ok) {
+                    window.showToast?.(
+                        "Archivo subido correctamente",
+                        "success",
+                    );
+                    location.reload();
+                } else {
+                    throw new Error("Upload failed");
+                }
+            } catch (error) {
+                window.showToast?.("Error al subir el archivo", "error");
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Subir";
+            }
+        });
+
+        // Copy URL
+        document.querySelectorAll(".copy-url").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const url = btn.closest(".media-item").dataset.url;
+                navigator.clipboard.writeText(url);
+                window.showToast?.("URL copiada al portapapeles", "success");
+            });
+        });
+
+        // Delete media
+        document.querySelectorAll(".delete-media").forEach((btn) => {
+            btn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                if (!confirm("¿Eliminar este archivo?")) return;
+
+                const id = btn.closest(".media-item").dataset.id;
+                const res = await fetch(`/api/media/${id}`, {
+                    method: "DELETE",
+                });
+
+                if (res.ok) {
+                    window.showToast?.("Archivo eliminado", "success");
+                    btn.closest(".media-item").remove();
+                } else {
+                    window.showToast?.("Error al eliminar", "error");
+                }
+            });
+        });
+    </script>
+</AdminLayout>

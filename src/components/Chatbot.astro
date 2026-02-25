@@ -1,0 +1,524 @@
+---
+import { getSiteSettings } from "../lib/supabase";
+const settings = await getSiteSettings();
+const contactEmail = settings?.contact_email || "hola@reviseo.com";
+---
+
+<!-- Floating Chat Button -->
+<div id="chatbot-container" data-email={contactEmail}>
+    <!-- Toggle Button -->
+    <button
+        id="chatbot-toggle"
+        class="fixed bottom-6 right-6 w-14 h-14 bg-accent rounded-full shadow-lg shadow-accent/40 flex items-center justify-center text-dark z-50 hover:scale-110 hover:shadow-xl hover:shadow-accent/50 transition-all duration-300 group"
+        aria-label="Abrir chat"
+    >
+        <svg
+            id="chat-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-6 h-6 transition-transform duration-300"
+        >
+            <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z"
+            ></path>
+        </svg>
+        <svg
+            id="close-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-6 h-6 hidden transition-transform duration-300"
+        >
+            <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M6 18 18 6M6 6l12 12"></path>
+        </svg>
+    </button>
+
+    <!-- Pulse ring -->
+    <div
+        id="chatbot-pulse"
+        class="fixed bottom-6 right-6 w-14 h-14 bg-accent/30 rounded-full z-40 animate-ping pointer-events-none"
+    >
+    </div>
+
+    <!-- Chat Panel -->
+    <div
+        id="chatbot-panel"
+        class="fixed bottom-24 right-6 w-[360px] max-w-[calc(100vw-2rem)] bg-dark/95 backdrop-blur-xl border border-teal/30 rounded-2xl shadow-2xl z-50 overflow-hidden transition-all duration-500 opacity-0 scale-95 translate-y-4 pointer-events-none"
+    >
+        <!-- Header -->
+        <div
+            class="bg-gradient-to-r from-teal/30 to-accent/20 px-5 py-4 border-b border-teal/20"
+        >
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-accent rounded-full flex items-center justify-center text-dark font-bold text-sm shadow-md"
+                >
+                    R
+                </div>
+                <div>
+                    <h3 class="text-white font-bold text-sm">Reviseo Bot</h3>
+                    <p class="text-white/50 text-xs flex items-center gap-1">
+                        <span
+                            class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"
+                        ></span>
+                        Online ahora
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div
+            id="chatbot-messages"
+            class="h-[320px] overflow-y-auto p-4 space-y-3 scroll-smooth"
+        >
+            <!-- Messages will render here -->
+        </div>
+
+        <!-- Input Area -->
+        <div id="chatbot-input-area" class="border-t border-teal/20 p-3">
+            <!-- Dynamic input will go here -->
+        </div>
+    </div>
+</div>
+
+<style>
+    #chatbot-panel.open {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        pointer-events: auto;
+    }
+
+    #chatbot-messages::-webkit-scrollbar {
+        width: 4px;
+    }
+    #chatbot-messages::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    #chatbot-messages::-webkit-scrollbar-thumb {
+        background: rgba(47, 184, 168, 0.3);
+        border-radius: 2px;
+    }
+
+    .chat-bubble {
+        animation: bubbleIn 0.3s ease-out forwards;
+        opacity: 0;
+    }
+
+    @keyframes bubbleIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .chat-option {
+        transition: all 0.2s ease;
+    }
+    .chat-option:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(154, 205, 50, 0.2);
+    }
+</style>
+
+<script>
+    const chatSteps = [
+        {
+            id: "greeting",
+            message:
+                "¡Hola! 👋 Soy el asistente virtual de Reviseo. Estoy aquí para ayudarte con tu proyecto web.",
+            nextMessage: "¿Cómo te llamas?",
+            inputType: "text",
+            inputPlaceholder: "Tu nombre...",
+            field: "name",
+        },
+        {
+            id: "email",
+            message: (data: any) => `¡Encantado, ${data.name}! 🎉`,
+            nextMessage: "¿Cuál es tu email de contacto?",
+            inputType: "email",
+            inputPlaceholder: "tu@email.com",
+            field: "email",
+        },
+        {
+            id: "phone",
+            message: "📧 Email guardado.",
+            nextMessage:
+                "¿Tienes un teléfono donde podamos contactarte? (opcional)",
+            inputType: "tel",
+            inputPlaceholder: "+34 600 000 000",
+            field: "phone",
+            optional: true,
+        },
+        {
+            id: "project_type",
+            message: "📱 Perfecto.",
+            nextMessage: "¿Qué tipo de proyecto necesitas?",
+            inputType: "options",
+            options: [
+                "🌐 Web Corporativa",
+                "🛒 Tienda Online",
+                "📱 Aplicación Web",
+                "⚙️ Sistema de Gestión",
+                "🔄 Otro",
+            ],
+            field: "project_type",
+        },
+        {
+            id: "reference",
+            message: (data: any) =>
+                `¡Buena elección! ${data.project_type} es una de nuestras especialidades 💪`,
+            nextMessage:
+                "¿Tienes alguna web de referencia que te guste? (opcional)",
+            inputType: "text",
+            inputPlaceholder: "https://ejemplo.com",
+            field: "reference_urls",
+            optional: true,
+        },
+        {
+            id: "budget",
+            message: "📝 Anotado.",
+            nextMessage: "¿Cuál es tu presupuesto aproximado?",
+            inputType: "options",
+            options: [
+                "💰 < 1.000€",
+                "💰 1.000€ - 3.000€",
+                "💰 3.000€ - 5.000€",
+                "💎 +5.000€",
+            ],
+            field: "budget",
+        },
+        {
+            id: "timeline",
+            message: "💸 Entendido.",
+            nextMessage: "¿Para cuándo lo necesitas?",
+            inputType: "options",
+            options: [
+                "🔥 Lo antes posible",
+                "📅 1 - 2 meses",
+                "📆 3+ meses",
+                "🧘 Sin prisa",
+            ],
+            field: "timeline",
+        },
+        {
+            id: "notes",
+            message: "⏰ ¡Tenemos buena disponibilidad!",
+            nextMessage:
+                "¿Algo más que quieras contarnos sobre tu proyecto? (opcional)",
+            inputType: "textarea",
+            inputPlaceholder: "Cuéntanos más...",
+            field: "additional_notes",
+            optional: true,
+        },
+    ];
+
+    let currentStep = 0;
+    let chatData: Record<string, string> = {};
+    let isOpen = false;
+    let isFinished = false;
+
+    // Load saved progress
+    const saved = localStorage.getItem("reviseo_chatbot");
+    if (saved) {
+        try {
+            const parsed = JSON.parse(saved);
+            chatData = parsed.data || {};
+            currentStep = parsed.step || 0;
+            isFinished = parsed.finished || false;
+        } catch (e) {}
+    }
+
+    const toggle = document.getElementById("chatbot-toggle")!;
+    const panel = document.getElementById("chatbot-panel")!;
+    const chatIcon = document.getElementById("chat-icon")!;
+    const closeIcon = document.getElementById("close-icon")!;
+    const pulse = document.getElementById("chatbot-pulse")!;
+    const messagesArea = document.getElementById("chatbot-messages")!;
+    const inputArea = document.getElementById("chatbot-input-area")!;
+
+    toggle.addEventListener("click", () => {
+        isOpen = !isOpen;
+        panel.classList.toggle("open", isOpen);
+        chatIcon.classList.toggle("hidden", isOpen);
+        closeIcon.classList.toggle("hidden", !isOpen);
+        pulse.style.display = isOpen ? "none" : "";
+
+        if (isOpen && messagesArea.children.length === 0) {
+            startChat();
+        }
+    });
+
+    function saveProgress() {
+        localStorage.setItem(
+            "reviseo_chatbot",
+            JSON.stringify({
+                data: chatData,
+                step: currentStep,
+                finished: isFinished,
+            }),
+        );
+    }
+
+    function addBotMessage(text: string, delay = 300) {
+        return new Promise<void>((resolve) => {
+            setTimeout(() => {
+                const bubble = document.createElement("div");
+                bubble.className = "chat-bubble flex gap-2 items-start";
+                bubble.innerHTML = `
+                    <div class="w-7 h-7 bg-accent rounded-full flex items-center justify-center text-dark font-bold text-[10px] shrink-0 mt-0.5">R</div>
+                    <div class="bg-teal/20 border border-teal/30 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-white/80 text-sm max-w-[85%] leading-relaxed">${text}</div>
+                `;
+                messagesArea.appendChild(bubble);
+                messagesArea.scrollTop = messagesArea.scrollHeight;
+                resolve();
+            }, delay);
+        });
+    }
+
+    function addUserMessage(text: string) {
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble flex justify-end";
+        bubble.innerHTML = `
+            <div class="bg-accent/20 border border-accent/30 rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-white text-sm max-w-[85%]">${text}</div>
+        `;
+        messagesArea.appendChild(bubble);
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    function renderInput(step: (typeof chatSteps)[0]) {
+        inputArea.innerHTML = "";
+
+        if (step.inputType === "options") {
+            const container = document.createElement("div");
+            container.className = "flex flex-wrap gap-2";
+            step.options!.forEach((opt) => {
+                const btn = document.createElement("button");
+                btn.className =
+                    "chat-option bg-teal/20 border border-teal/30 px-3 py-1.5 rounded-full text-white/80 text-xs hover:bg-accent/30 hover:border-accent/40 hover:text-white transition-all";
+                btn.textContent = opt;
+                btn.addEventListener("click", () => {
+                    handleAnswer(opt);
+                });
+                container.appendChild(btn);
+            });
+            inputArea.appendChild(container);
+        } else if (step.inputType === "textarea") {
+            const form = document.createElement("form");
+            form.className = "flex gap-2";
+            form.innerHTML = `
+                <textarea class="flex-1 bg-surface/60 border border-teal/30 rounded-xl px-3 py-2 text-white text-sm placeholder:text-white/30 focus:border-accent/50 focus:outline-none resize-none h-16" placeholder="${step.inputPlaceholder || ""}"></textarea>
+                <div class="flex flex-col gap-1">
+                    <button type="submit" class="w-8 h-8 bg-accent rounded-lg flex items-center justify-center text-dark hover:bg-accent-hover transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" /></svg>
+                    </button>
+                    ${step.optional ? '<button type="button" class="skip-btn text-[10px] text-white/40 hover:text-white/60 transition-colors">Saltar</button>' : ""}
+                </div>
+            `;
+            form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const textarea = form.querySelector(
+                    "textarea",
+                ) as HTMLTextAreaElement;
+                handleAnswer(textarea.value);
+            });
+            const skipBtn = form.querySelector(".skip-btn");
+            if (skipBtn) {
+                skipBtn.addEventListener("click", () => handleAnswer(""));
+            }
+            inputArea.appendChild(form);
+        } else {
+            const form = document.createElement("form");
+            form.className = "flex gap-2";
+            form.innerHTML = `
+                <input type="${step.inputType}" class="flex-1 bg-surface/60 border border-teal/30 rounded-xl px-3 py-2 text-white text-sm placeholder:text-white/30 focus:border-accent/50 focus:outline-none" placeholder="${step.inputPlaceholder || ""}" ${step.optional ? "" : "required"} />
+                <button type="submit" class="w-8 h-8 bg-accent rounded-lg flex items-center justify-center text-dark hover:bg-accent-hover transition-colors shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" /></svg>
+                </button>
+                ${step.optional ? '<button type="button" class="skip-btn text-xs text-white/40 hover:text-white/60 transition-colors shrink-0">Saltar</button>' : ""}
+            `;
+            form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const input = form.querySelector("input") as HTMLInputElement;
+                handleAnswer(input.value);
+            });
+            const skipBtn = form.querySelector(".skip-btn");
+            if (skipBtn) {
+                skipBtn.addEventListener("click", () => handleAnswer(""));
+            }
+            inputArea.appendChild(form);
+            // Focus input
+            setTimeout(() => {
+                const input = form.querySelector("input");
+                if (input) input.focus();
+            }, 100);
+        }
+    }
+
+    async function handleAnswer(value: string) {
+        const step = chatSteps[currentStep];
+
+        if (value) {
+            chatData[step.field] = value;
+            addUserMessage(value);
+        } else if (step.optional) {
+            chatData[step.field] = "";
+            addUserMessage("(omitido)");
+        } else {
+            return; // Required field, don't advance
+        }
+
+        currentStep++;
+        saveProgress();
+
+        if (currentStep < chatSteps.length) {
+            await showStep(currentStep);
+        } else {
+            await finishChat();
+        }
+    }
+
+    async function showStep(stepIndex: number) {
+        const step = chatSteps[stepIndex];
+        const msg =
+            typeof step.message === "function"
+                ? step.message(chatData)
+                : step.message;
+
+        await addBotMessage(msg, 400);
+        if (step.nextMessage) {
+            await addBotMessage(step.nextMessage, 600);
+        }
+        renderInput(step);
+    }
+
+    async function startChat() {
+        if (isFinished) {
+            await addBotMessage(
+                "¡Ya hemos recibido tu información! 🎉 Te contactaremos pronto.",
+                300,
+            );
+            await addBotMessage(
+                "Si quieres empezar de nuevo, puedes hacer click abajo.",
+                500,
+            );
+            inputArea.innerHTML = `
+                <button id="restart-chat" class="w-full bg-teal/20 border border-teal/30 py-2 rounded-xl text-white/70 text-sm hover:bg-teal/30 hover:text-white transition-all">
+                    🔄 Empezar de nuevo
+                </button>
+            `;
+            document
+                .getElementById("restart-chat")!
+                .addEventListener("click", () => {
+                    currentStep = 0;
+                    chatData = {};
+                    isFinished = false;
+                    localStorage.removeItem("reviseo_chatbot");
+                    messagesArea.innerHTML = "";
+                    startChat();
+                });
+            return;
+        }
+
+        // Show initial greeting + replay previous messages
+        if (currentStep === 0) {
+            await showStep(0);
+        } else {
+            // Replay previous answers quickly
+            for (let i = 0; i < currentStep; i++) {
+                const step = chatSteps[i];
+                const msg =
+                    typeof step.message === "function"
+                        ? step.message(chatData)
+                        : step.message;
+                await addBotMessage(msg, 100);
+                if (step.nextMessage) {
+                    await addBotMessage(step.nextMessage, 100);
+                }
+                if (chatData[step.field]) {
+                    addUserMessage(chatData[step.field]);
+                }
+            }
+            await showStep(currentStep);
+        }
+    }
+
+    async function finishChat() {
+        isFinished = true;
+        saveProgress();
+
+        await addBotMessage("¡Genial! Tenemos todo lo que necesitamos 🚀", 400);
+        await addBotMessage(
+            "Estamos enviando tu información al equipo...",
+            600,
+        );
+
+        // Send to API
+        try {
+            const response = await fetch("/api/chatbot", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(chatData),
+            });
+
+            if (response.ok) {
+                await addBotMessage(
+                    "✅ ¡Información recibida! Nos pondremos en contacto contigo muy pronto. ¡Gracias por confiar en Reviseo!",
+                    800,
+                );
+            } else {
+                await addBotMessage(
+                    "Hubo un problemilla técnico, pero hemos guardado tu información. Te contactaremos igualmente 😊",
+                    800,
+                );
+            }
+        } catch (e) {
+            await addBotMessage(
+                `Parece que hay un problema de conexión. Puedes escribirnos directamente a ${document.getElementById("chatbot-container")?.dataset.email || "hola@reviseo.com"} 📧`,
+                800,
+            );
+        }
+
+        inputArea.innerHTML = `
+            <div class="flex gap-2">
+                <a href="/contact" class="flex-1 text-center bg-accent text-dark py-2 rounded-xl font-bold text-sm hover:bg-accent-hover transition-colors">
+                    Ir a Contacto
+                </a>
+                <button id="restart-chat" class="flex-1 bg-teal/20 border border-teal/30 py-2 rounded-xl text-white/70 text-sm hover:bg-teal/30 hover:text-white transition-all">
+                    🔄 Nueva consulta
+                </button>
+            </div>
+        `;
+        document
+            .getElementById("restart-chat")!
+            .addEventListener("click", () => {
+                currentStep = 0;
+                chatData = {};
+                isFinished = false;
+                localStorage.removeItem("reviseo_chatbot");
+                messagesArea.innerHTML = "";
+                startChat();
+            });
+    }
+
+    // Stop pulse after 10 seconds
+    setTimeout(() => {
+        if (!isOpen) {
+            pulse.style.animationIterationCount = "3";
+        }
+    }, 10000);
+</script>

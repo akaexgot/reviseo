@@ -1,0 +1,465 @@
+---
+export const prerender = false;
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import ImageUpload from "../../../components/admin/ImageUpload.astro";
+import { getBlogPosts, getBlogCategories } from "../../../lib/supabase";
+
+const posts = (await getBlogPosts(false)) || [];
+const categories = (await getBlogCategories()) || [];
+---
+
+<AdminLayout title="Blog" activeSection="content">
+    <div class="space-y-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-white">Blog</h2>
+                <p class="text-slate-400 mt-1">
+                    Gestiona los artículos del blog
+                </p>
+            </div>
+            <button
+                id="add-btn"
+                class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                    class="w-5 h-5"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 4.5v15m7.5-7.5h-15"></path>
+                </svg>
+                Nuevo Artículo
+            </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-slate-800 rounded-xl p-4 border border-slate-700">
+                <p class="text-slate-400 text-sm">Total</p>
+                <p class="text-2xl font-bold text-white">{posts.length}</p>
+            </div>
+            <div class="bg-slate-800 rounded-xl p-4 border border-slate-700">
+                <p class="text-slate-400 text-sm">Publicados</p>
+                <p class="text-2xl font-bold text-emerald-400">
+                    {posts.filter((p: any) => p.is_published).length}
+                </p>
+            </div>
+            <div class="bg-slate-800 rounded-xl p-4 border border-slate-700">
+                <p class="text-slate-400 text-sm">Borradores</p>
+                <p class="text-2xl font-bold text-amber-400">
+                    {posts.filter((p: any) => !p.is_published).length}
+                </p>
+            </div>
+            <div class="bg-slate-800 rounded-xl p-4 border border-slate-700">
+                <p class="text-slate-400 text-sm">Categorías</p>
+                <p class="text-2xl font-bold text-blue-400">
+                    {categories.length}
+                </p>
+            </div>
+        </div>
+
+        <!-- Posts List -->
+        <div
+            class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden"
+        >
+            <table class="w-full">
+                <thead class="bg-slate-900/50">
+                    <tr>
+                        <th
+                            class="text-left px-6 py-3 text-xs font-medium text-slate-400 uppercase"
+                            >Artículo</th
+                        >
+                        <th
+                            class="text-left px-6 py-3 text-xs font-medium text-slate-400 uppercase"
+                            >Categoría</th
+                        >
+                        <th
+                            class="text-left px-6 py-3 text-xs font-medium text-slate-400 uppercase"
+                            >Estado</th
+                        >
+                        <th
+                            class="text-left px-6 py-3 text-xs font-medium text-slate-400 uppercase"
+                            >Fecha</th
+                        >
+                        <th
+                            class="text-right px-6 py-3 text-xs font-medium text-slate-400 uppercase"
+                            >Acciones</th
+                        >
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700">
+                    {
+                        posts.map((p: any) => (
+                            <tr class="hover:bg-slate-700/30 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-4">
+                                        {p.featured_image ? (
+                                            <img
+                                                src={p.featured_image}
+                                                alt={p.title}
+                                                class="w-16 h-10 object-cover rounded-lg"
+                                            />
+                                        ) : (
+                                            <div class="w-16 h-10 bg-slate-700 rounded-lg flex items-center justify-center">
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    stroke-width="1.5"
+                                                    stroke="currentColor"
+                                                    class="w-5 h-5 text-slate-500"
+                                                >
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"
+                                                    />
+                                                </svg>
+                                            </div>
+                                        )}
+                                        <div>
+                                            <p class="font-medium text-white">
+                                                {p.title}
+                                            </p>
+                                            <p class="text-sm text-slate-400">
+                                                {p.read_time} min lectura
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    {p.category ? (
+                                        <span
+                                            class="px-2 py-1 text-xs rounded-full"
+                                            style={`background: ${p.category.color}20; color: ${p.category.color}`}
+                                        >
+                                            {p.category.name}
+                                        </span>
+                                    ) : (
+                                        <span class="text-slate-500">-</span>
+                                    )}
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span
+                                        class={`px-2 py-1 text-xs rounded-full ${p.is_published ? "bg-emerald-500/20 text-emerald-400" : "bg-amber-500/20 text-amber-400"}`}
+                                    >
+                                        {p.is_published
+                                            ? "Publicado"
+                                            : "Borrador"}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-slate-400">
+                                    {new Date(p.created_at).toLocaleDateString(
+                                        "es-ES",
+                                    )}
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex justify-end gap-2">
+                                        <button
+                                            class="edit-btn p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors"
+                                            data-post={JSON.stringify(p)}
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                stroke-width="1.5"
+                                                stroke="currentColor"
+                                                class="w-4 h-4"
+                                            >
+                                                <path
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"
+                                                />
+                                            </svg>
+                                        </button>
+                                        <button
+                                            class="delete-btn p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                                            data-id={p.id}
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                stroke-width="1.5"
+                                                stroke="currentColor"
+                                                class="w-4 h-4"
+                                            >
+                                                <path
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0c-.34-.059-.68-.114-1.022-.165m0 0a48.11 48.11 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+                                                />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))
+                    }
+                </tbody>
+            </table>
+
+            {
+                posts.length === 0 && (
+                    <div class="text-center py-12">
+                        <p class="text-slate-400">
+                            No hay artículos. Crea el primero.
+                        </p>
+                    </div>
+                )
+            }
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div
+        id="modal"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
+    >
+        <div
+            class="bg-slate-800 rounded-xl w-full max-w-2xl border border-slate-700 max-h-[90vh] overflow-y-auto"
+        >
+            <div class="p-6 border-b border-slate-700">
+                <h3 id="modal-title" class="text-xl font-semibold text-white">
+                    Nuevo Artículo
+                </h3>
+            </div>
+            <form id="post-form" class="p-6 space-y-4">
+                <input type="hidden" id="post-id" />
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1"
+                        >Título *</label
+                    >
+                    <input
+                        type="text"
+                        id="title"
+                        required
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                    />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1"
+                        >Slug</label
+                    >
+                    <input
+                        type="text"
+                        id="slug"
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                        placeholder="se-genera-automaticamente"
+                    />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1"
+                        >Extracto</label
+                    >
+                    <textarea
+                        id="excerpt"
+                        rows="2"
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"
+                    ></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1"
+                        >Contenido *</label
+                    >
+                    <textarea
+                        id="content"
+                        rows="8"
+                        required
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none font-mono text-sm"
+                    ></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-slate-300 mb-1"
+                            >Categoría</label
+                        >
+                        <select
+                            id="category_id"
+                            class="w-full px-4 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                        >
+                            <option value="">Sin categoría</option>
+                            {
+                                categories.map((c: any) => (
+                                    <option value={c.id}>{c.name}</option>
+                                ))
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-slate-300 mb-1"
+                            >Tiempo lectura (min)</label
+                        >
+                        <input
+                            type="number"
+                            id="read_time"
+                            value="5"
+                            min="1"
+                            class="w-full px-4 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                        />
+                    </div>
+                </div>
+
+                <ImageUpload
+                    id="featured_image"
+                    name="featured_image"
+                    label="Imagen destacada"
+                    folder="blog"
+                />
+
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            id="is_published"
+                            class="w-4 h-4 rounded bg-slate-900 border-slate-600 text-emerald-500 focus:ring-emerald-500"
+                        />
+                        <label for="is_published" class="text-sm text-slate-300"
+                            >Publicado</label
+                        >
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4">
+                    <button
+                        type="button"
+                        id="cancel-btn"
+                        class="px-4 py-2 text-slate-300 hover:text-white transition-colors"
+                        >Cancelar</button
+                    >
+                    <button
+                        type="submit"
+                        class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium transition-colors"
+                        >Guardar</button
+                    >
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById("modal");
+        const form = document.getElementById("post-form");
+        const modalTitle = document.getElementById("modal-title");
+        const titleInput = document.getElementById("title");
+        const slugInput = document.getElementById("slug");
+
+        // Auto-generate slug from title
+        titleInput?.addEventListener("input", () => {
+            if (!slugInput.value) {
+                slugInput.value = titleInput.value
+                    .toLowerCase()
+                    .replace(/[^a-z0-9\s-]/g, "")
+                    .replace(/\s+/g, "-");
+            }
+        });
+
+        document.getElementById("add-btn")?.addEventListener("click", () => {
+            form.reset();
+            document.getElementById("post-id").value = "";
+            modalTitle.textContent = "Nuevo Artículo";
+            modal.classList.remove("hidden");
+        });
+
+        document.getElementById("cancel-btn")?.addEventListener("click", () => {
+            modal.classList.add("hidden");
+        });
+
+        document.querySelectorAll(".edit-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const data = JSON.parse(btn.dataset.post);
+                document.getElementById("post-id").value = data.id;
+                document.getElementById("title").value = data.title || "";
+                document.getElementById("slug").value = data.slug || "";
+                document.getElementById("excerpt").value = data.excerpt || "";
+                document.getElementById("content").value = data.content || "";
+                document.getElementById("category_id").value =
+                    data.category_id || "";
+                document.getElementById("read_time").value =
+                    data.read_time || 5;
+                document.getElementById("featured_image").value =
+                    data.featured_image || "";
+                document.getElementById("is_published").checked =
+                    data.is_published;
+                modalTitle.textContent = "Editar Artículo";
+                modal.classList.remove("hidden");
+            });
+        });
+
+        document.querySelectorAll(".delete-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                if (!confirm("¿Eliminar este artículo?")) return;
+                const id = btn.dataset.id;
+                const res = await fetch("/api/content/blog", {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: parseInt(id) }),
+                });
+                if (res.ok) {
+                    window.showToast?.("Artículo eliminado", "success");
+                    location.reload();
+                }
+            });
+        });
+
+        form?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("post-id").value;
+            const isPublished = document.getElementById("is_published").checked;
+
+            const data = {
+                title: document.getElementById("title").value,
+                slug:
+                    document.getElementById("slug").value ||
+                    document
+                        .getElementById("title")
+                        .value.toLowerCase()
+                        .replace(/[^a-z0-9\s-]/g, "")
+                        .replace(/\s+/g, "-"),
+                excerpt: document.getElementById("excerpt").value,
+                content: document.getElementById("content").value,
+                category_id:
+                    document.getElementById("category_id").value || null,
+                read_time: parseInt(document.getElementById("read_time").value),
+                featured_image: document.getElementById("featured_image").value,
+                is_published: isPublished,
+                published_at: isPublished ? new Date().toISOString() : null,
+            };
+
+            const method = id ? "PUT" : "POST";
+            const body = id ? { id: parseInt(id), ...data } : data;
+
+            const res = await fetch("/api/content/blog", {
+                method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+            });
+
+            if (res.ok) {
+                window.showToast?.(
+                    `Artículo ${id ? "actualizado" : "creado"}`,
+                    "success",
+                );
+                location.reload();
+            } else {
+                window.showToast?.("Error al guardar", "error");
+            }
+        });
+    </script>
+</AdminLayout>

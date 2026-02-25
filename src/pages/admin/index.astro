@@ -1,0 +1,263 @@
+---
+export const prerender = false;
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { supabase } from "../../lib/supabase";
+
+// Get statistics
+const [
+    { count: servicesCount },
+    { count: projectsCount },
+    { count: blogPostsCount },
+    { count: contactsCount },
+    { count: subscribersCount },
+] = await Promise.all([
+    supabase.from("services").select("*", { count: "exact", head: true }),
+    supabase.from("projects").select("*", { count: "exact", head: true }),
+    supabase.from("blog_posts").select("*", { count: "exact", head: true }),
+    supabase
+        .from("contacts")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "new"),
+    supabase
+        .from("newsletter_subscribers")
+        .select("*", { count: "exact", head: true })
+        .eq("is_active", true),
+]);
+
+// Get recent contacts
+const { data: recentContacts } = await supabase
+    .from("contacts")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(5);
+
+const stats = [
+    {
+        label: "Servicios",
+        value: servicesCount || 0,
+        icon: "briefcase",
+        color: "emerald",
+    },
+    {
+        label: "Proyectos",
+        value: projectsCount || 0,
+        icon: "folder",
+        color: "blue",
+    },
+    {
+        label: "Posts",
+        value: blogPostsCount || 0,
+        icon: "document",
+        color: "purple",
+    },
+    {
+        label: "Leads nuevos",
+        value: contactsCount || 0,
+        icon: "users",
+        color: "amber",
+    },
+    {
+        label: "Suscriptores",
+        value: subscribersCount || 0,
+        icon: "mail",
+        color: "pink",
+    },
+];
+---
+
+<AdminLayout title="Dashboard" activeSection="dashboard">
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+        {
+            stats.map((stat) => (
+                <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5 hover:border-slate-600/50 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <span
+                            class={`text-${stat.color}-400 text-2xl font-bold`}
+                        >
+                            {stat.value}
+                        </span>
+                        <div
+                            class={`w-10 h-10 rounded-lg bg-${stat.color}-500/10 flex items-center justify-center`}
+                        >
+                            <span class={`text-${stat.color}-400`}>📊</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-400 text-sm">{stat.label}</p>
+                </div>
+            ))
+        }
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6">
+            <h2 class="text-lg font-semibold text-white mb-4">
+                Acciones rápidas
+            </h2>
+            <div class="grid grid-cols-2 gap-3">
+                <a
+                    href="/admin/content/services"
+                    class="flex items-center gap-3 p-3 bg-slate-900/50 hover:bg-slate-700/50 rounded-lg transition-all group"
+                >
+                    <div
+                        class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-5 h-5 text-emerald-400"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M12 4.5v15m7.5-7.5h-15"></path>
+                        </svg>
+                    </div>
+                    <span class="text-sm text-slate-300 group-hover:text-white"
+                        >Nuevo Servicio</span
+                    >
+                </a>
+                <a
+                    href="/admin/content/projects"
+                    class="flex items-center gap-3 p-3 bg-slate-900/50 hover:bg-slate-700/50 rounded-lg transition-all group"
+                >
+                    <div
+                        class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-5 h-5 text-blue-400"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M12 4.5v15m7.5-7.5h-15"></path>
+                        </svg>
+                    </div>
+                    <span class="text-sm text-slate-300 group-hover:text-white"
+                        >Nuevo Proyecto</span
+                    >
+                </a>
+                <a
+                    href="/admin/content/blog"
+                    class="flex items-center gap-3 p-3 bg-slate-900/50 hover:bg-slate-700/50 rounded-lg transition-all group"
+                >
+                    <div
+                        class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-5 h-5 text-purple-400"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M12 4.5v15m7.5-7.5h-15"></path>
+                        </svg>
+                    </div>
+                    <span class="text-sm text-slate-300 group-hover:text-white"
+                        >Nuevo Post</span
+                    >
+                </a>
+                <a
+                    href="/admin/design"
+                    class="flex items-center gap-3 p-3 bg-slate-900/50 hover:bg-slate-700/50 rounded-lg transition-all group"
+                >
+                    <div
+                        class="w-10 h-10 rounded-lg bg-pink-500/10 flex items-center justify-center"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-5 h-5 text-pink-400"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M9.53 16.122a3 3 0 0 0-5.78 1.128 2.25 2.25 0 0 1-2.4 2.245 4.5 4.5 0 0 0 8.4-2.245c0-.399-.078-.78-.22-1.128Zm0 0a15.998 15.998 0 0 0 3.388-1.62m-5.043-.025a15.994 15.994 0 0 1 1.622-3.395m3.42 3.42a15.995 15.995 0 0 0 4.764-4.648l3.876-5.814a1.151 1.151 0 0 0-1.597-1.597L14.146 6.32a15.996 15.996 0 0 0-4.649 4.763m3.42 3.42a6.776 6.776 0 0 0-3.42-3.42"
+                            ></path>
+                        </svg>
+                    </div>
+                    <span class="text-sm text-slate-300 group-hover:text-white"
+                        >Editar Diseño</span
+                    >
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Leads -->
+        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-white">
+                    Últimos contactos
+                </h2>
+                <a
+                    href="/admin/leads"
+                    class="text-sm text-emerald-400 hover:text-emerald-300"
+                    >Ver todos →</a
+                >
+            </div>
+
+            {
+                recentContacts && recentContacts.length > 0 ? (
+                    <div class="space-y-3">
+                        {recentContacts.map((contact) => (
+                            <div class="flex items-center gap-3 p-3 bg-slate-900/50 rounded-lg">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center text-sm font-medium text-white">
+                                    {contact.name.charAt(0).toUpperCase()}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-white truncate">
+                                        {contact.name}
+                                    </p>
+                                    <p class="text-xs text-slate-500 truncate">
+                                        {contact.email}
+                                    </p>
+                                </div>
+                                <span
+                                    class={`text-xs px-2 py-1 rounded-full ${
+                                        contact.status === "new"
+                                            ? "bg-amber-500/10 text-amber-400"
+                                            : contact.status === "contacted"
+                                              ? "bg-blue-500/10 text-blue-400"
+                                              : "bg-emerald-500/10 text-emerald-400"
+                                    }`}
+                                >
+                                    {contact.status === "new"
+                                        ? "Nuevo"
+                                        : contact.status === "contacted"
+                                          ? "Contactado"
+                                          : "Convertido"}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div class="text-center py-8 text-slate-500">
+                        <p>No hay contactos recientes</p>
+                    </div>
+                )
+            }
+        </div>
+    </div>
+
+    <!-- Footer Info -->
+    <div class="text-center text-slate-500 text-sm">
+        <p>Panel de administración Reviseo CMS</p>
+    </div>
+</AdminLayout>

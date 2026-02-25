@@ -1,0 +1,27 @@
+---
+interface Props {
+    id?: string;
+    class?: string;
+    dark?: boolean;
+}
+
+const { id, class: className, dark = false } = Astro.props;
+---
+
+<section
+    id={id}
+    class:list={[
+        "py-20 md:py-32 relative overflow-hidden",
+        dark ? "bg-dark text-white" : "bg-transparent",
+        className,
+    ]}
+>
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <slot />
+    </div>
+    {
+        dark && (
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(154,205,50,0.1),transparent_40%)] pointer-events-none" />
+        )
+    }
+</section>

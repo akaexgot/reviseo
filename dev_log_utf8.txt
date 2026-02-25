@@ -1,0 +1,13 @@
+﻿
+> --typescript@0.0.1 dev
+> astro dev
+
+23:42:50 [types] Generated 2ms
+23:42:51 [vite] Port 4321 is in use, trying another one...
+
+ astro  v4.16.19 ready in 477 ms
+
+Ôöâ Local    http://localhost:4322/
+Ôöâ Network  use --host to expose
+
+23:42:51 watching for file changes...

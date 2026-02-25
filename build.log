@@ -1,0 +1,13 @@
+﻿
+> --typescript@0.0.1 build
+> astro build
+
+[2m23:34:42[22m [34m[content][39m Syncing content
+[2m23:34:42[22m [34m[content][39m Synced content
+[2m23:34:42[22m [34m[types][39m Generated [2m43ms[22m
+[2m23:34:42[22m [34m[build][39m output: [34m"static"[39m
+[2m23:34:42[22m [34m[build][39m mode: [34m"static"[39m
+[2m23:34:42[22m [34m[build][39m directory: [34mC:\Users\joaqu\Desktop\DAM\2DAM\Proyectos\REVISEO\dist\[39m
+[2m23:34:42[22m [34m[build][39m Collecting build info...
+[2m23:34:42[22m [34m[build][39m [32mÔ£ô Completed in 119ms.[39m
+[2m23:34:42[22m [34m[build][39m Building static entrypoints...

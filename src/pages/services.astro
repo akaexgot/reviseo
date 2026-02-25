@@ -1,0 +1,184 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Section from "../components/ui/Section.astro";
+import Button from "../components/ui/Button.astro";
+import Backgrounds from "../components/Backgrounds.astro";
+import WebPreview from "../components/ui/WebPreview.astro";
+import { getServices, getSiteSettings } from "../lib/supabase";
+
+const settings = await getSiteSettings();
+const contactPhone = settings?.contact_phone || "+34 600 000 000";
+const whatsappNumber = contactPhone.replace(/\s/g, "").replace("+", "");
+
+// Default services (fallback)
+const defaultServiceDetails = [
+    {
+        title: "Webs Corporativas",
+        description:
+            "Transformamos la imagen de tu empresa con webs que transmiten autoridad y confianza. Diseño minimalista donde cada píxel cuenta.",
+        number: "01",
+        color: "accent",
+        features: [
+            "Diseño UI/UX Premium",
+            "Optimización SEO On-Page",
+            "Copywriting persuasivo",
+        ],
+        cta: "Solicitar Presupuesto",
+        preview_url: null,
+    },
+    {
+        title: "Tiendas Online",
+        description:
+            "Tu negocio abierto las 24 horas. Creamos experiencias de compra fluidas que maximizan tus ventas y fidelizan a tus clientes.",
+        number: "02",
+        color: "teal",
+        features: [
+            "Pasarelas de pago seguras",
+            "Gestión de stock automática",
+            "Dashboards de análisis",
+        ],
+        cta: "Crear mi Tienda",
+        preview_url: null,
+    },
+    {
+        title: "Sistemas de Gestión",
+        description:
+            "Automatiza lo aburrido. Desarrollamos software a medida para gestionar inventarios, clientes y contabilidad.",
+        number: "03",
+        color: "accent",
+        features: ["Acceso en la nube", "Roles y permisos", "API Integrations"],
+        cta: "Automatizar mi Negocio",
+        preview_url: null,
+    },
+];
+
+// Try to load from DB
+let serviceDetails = defaultServiceDetails;
+try {
+    const dbServices = await getServices(true);
+    if (dbServices && dbServices.length > 0) {
+        serviceDetails = dbServices.map((s: any, i: number) => ({
+            title: s.title,
+            description:
+                s.description ||
+                defaultServiceDetails[i]?.description ||
+                "Solución digital profesional.",
+            number: String(i + 1).padStart(2, "0"),
+            color: i % 2 === 0 ? "accent" : "teal",
+            features: defaultServiceDetails[i]?.features || [
+                "Diseño profesional",
+                "Optimización SEO",
+                "Soporte dedicado",
+            ],
+            cta: defaultServiceDetails[i]?.cta || "Solicitar Presupuesto",
+            preview_url: s.preview_url || null,
+        }));
+    }
+} catch (e) {
+    // Use defaults
+}
+---
+
+<Layout
+    title="Servicios"
+    description="Servicios de desarrollo web profesional: webs corporativas, tiendas online, sistemas de gestión y SEO técnico."
+>
+    <Backgrounds type="grid" />
+
+    <!-- Header -->
+    <Section class="text-center pt-32 pb-3">
+        <h1
+            class="text-4xl md:text-6xl font-bold text-white mb-6 animate-fade-in"
+        >
+            Nuestros Servicios
+        </h1>
+        <p class="text-xl text-white/60 max-w-3xl mx-auto animate-fade-in">
+            Soluciones digitales completas. Diseñadas para escalar.
+        </p>
+    </Section>
+
+    <!-- Content -->
+    <Section class="pt-0 md:pt-0">
+        <div class="space-y-24">
+            {
+                serviceDetails.map((service, i) => (
+                    <div
+                        id={`service-${i}`}
+                        class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center"
+                    >
+                        <div class={i % 2 !== 0 ? "" : "order-2 md:order-1"}>
+                            <h2 class="text-3xl font-bold text-white mb-4 flex items-center gap-3">
+                                <span class={`text-${service.color}`}>
+                                    {service.number}.
+                                </span>{" "}
+                                {service.title}
+                            </h2>
+                            <p class="text-white/60 mb-6 text-lg leading-relaxed">
+                                {service.description}
+                            </p>
+                            <ul class="space-y-3 mb-8">
+                                {service.features.map((feat: string) => (
+                                    <li class="flex items-center gap-2 text-white/80 hover:text-white hover:translate-x-2 transition-all duration-300">
+                                        <span
+                                            class={`w-1.5 h-1.5 rounded-full bg-${service.color}`}
+                                        />{" "}
+                                        {feat}
+                                    </li>
+                                ))}
+                            </ul>
+                            <Button
+                                href="/contact"
+                                variant="outline"
+                                class="border-teal/40 text-white hover:bg-teal/20 hover:scale-105 hover:border-teal transition-all duration-300"
+                            >
+                                {service.cta}
+                            </Button>
+                        </div>
+                        <div
+                            class={`${i % 2 !== 0 ? "" : "order-1 md:order-2"} group`}
+                        >
+                            <WebPreview
+                                url={service.preview_url || undefined}
+                                title={service.title}
+                                height="h-72"
+                                class="shadow-2xl hover:shadow-teal/20 transition-all duration-500"
+                            />
+                        </div>
+                    </div>
+                ))
+            }
+        </div>
+    </Section>
+
+    <Section class="text-center py-24 border-t border-teal/20 mt-16">
+        <h2 class="text-2xl font-bold mb-4 text-white">
+            ¿No sabes qué necesitas?
+        </h2>
+        <p class="text-white/50 mb-8">
+            Te asesoramos gratuitamente para encontrar la mejor solución.
+        </p>
+        <Button
+            href={`https://wa.me/${whatsappNumber}`}
+            variant="outline"
+            class="bg-teal/10 border border-teal/30 text-white hover:bg-teal/20 hover:scale-105 hover:shadow-lg transition-all duration-300"
+            >Consultar por WhatsApp</Button
+        >
+    </Section>
+</Layout>
+
+<style>
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fade-in 0.8s ease-out forwards;
+    }
+</style>

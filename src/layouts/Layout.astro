@@ -1,0 +1,66 @@
+---
+import "@fontsource/inter";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CursorTrail from "../components/CursorTrail.astro";
+import Chatbot from "../components/Chatbot.astro";
+
+interface Props {
+    title: string;
+    description?: string;
+}
+
+const {
+    title,
+    description = "Reviseo - Hacemos que tu web funcione. Soluciones web premium para tu negocio.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" class="dark scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="description" content={description} />
+        <meta name="viewport" content="width=device-width" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="generator" content={Astro.generator} />
+        <title>{title} | Reviseo</title>
+    </head>
+    <body
+        class="bg-primary text-white antialiased font-sans overflow-x-hidden selection:bg-accent/30 selection:text-accent"
+    >
+        <CursorTrail />
+        <Header />
+        <main class="min-h-screen relative z-10">
+            <slot />
+        </main>
+        <Footer />
+        <Chatbot />
+    </body>
+</html>
+
+<style is:global>
+    /* Custom scrollbar con colores corporativos */
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+        background: #1e4d4d;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: #2fb8a8;
+        border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: #3dd4c0;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Utility for masking */
+    .mask-linear {
+        mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+    }
+</style>

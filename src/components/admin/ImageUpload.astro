@@ -1,0 +1,304 @@
+---
+interface Props {
+    id: string;
+    name: string;
+    label?: string;
+    folder?: string;
+    currentImage?: string;
+    accept?: string;
+    class?: string;
+}
+
+const {
+    id,
+    name,
+    label = "Imagen",
+    folder = "general",
+    currentImage = "",
+    accept = "image/*",
+    class: className = "",
+} = Astro.props;
+---
+
+<div class={`image-uploader ${className}`} data-folder={folder}>
+    <label class="block text-sm font-medium text-slate-300 mb-2">{label}</label>
+
+    <input type="hidden" id={id} name={name} value={currentImage} />
+
+    <div
+        class="drop-zone relative border-2 border-dashed border-slate-600 rounded-xl p-6 text-center hover:border-emerald-500/50 transition-all cursor-pointer group bg-slate-900/50"
+        data-input-id={id}
+    >
+        <!-- Preview -->
+        <div
+            class="preview-container mb-4"
+            style={currentImage ? "" : "display: none"}
+        >
+            <div class="relative inline-block">
+                <img
+                    src={currentImage}
+                    alt="Preview"
+                    class="preview-image max-h-32 mx-auto rounded-lg shadow-lg object-cover"
+                />
+                <button
+                    type="button"
+                    class="remove-image absolute -top-2 -right-2 w-6 h-6 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center text-white text-sm transition-colors shadow-lg"
+                >
+                    ×
+                </button>
+            </div>
+        </div>
+
+        <!-- Upload Icon & Text -->
+        <div class="upload-prompt">
+            <div
+                class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-800 flex items-center justify-center group-hover:bg-emerald-500/20 transition-colors"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                    class="w-8 h-8 text-slate-500 group-hover:text-emerald-400 transition-colors"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
+                    ></path>
+                </svg>
+            </div>
+            <p class="text-slate-400 text-sm mb-1">
+                <span class="text-emerald-400 font-medium">Haz clic</span> o arrastra
+                una imagen aquí
+            </p>
+            <p class="text-slate-500 text-xs">PNG, JPG, GIF, WebP hasta 10MB</p>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-state hidden">
+            <div class="w-16 h-16 mx-auto mb-4">
+                <svg
+                    class="animate-spin mx-auto text-emerald-400"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    width="48"
+                    height="48"
+                >
+                    <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"></circle>
+                    <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                </svg>
+            </div>
+            <p class="text-emerald-400 text-sm">Subiendo imagen...</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar hidden mt-4">
+            <div class="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+                <div
+                    class="progress-fill bg-emerald-500 h-2 rounded-full transition-all duration-300"
+                    style="width: 0%"
+                >
+                </div>
+            </div>
+        </div>
+
+        <input type="file" class="file-input hidden" accept={accept} />
+    </div>
+
+    <p class="text-slate-500 text-xs mt-2">
+        También puedes pegar una URL de imagen directamente
+    </p>
+</div>
+
+<style>
+    .drop-zone.dragover {
+        border-color: #10b981;
+        background-color: rgba(16, 185, 129, 0.1);
+    }
+
+    .drop-zone.dragover .upload-prompt svg {
+        color: #10b981;
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll(".image-uploader").forEach((uploader) => {
+            const dropZone = uploader.querySelector(".drop-zone");
+            const fileInput = uploader.querySelector(".file-input");
+            const hiddenInput = uploader.querySelector('input[type="hidden"]');
+            const previewContainer =
+                uploader.querySelector(".preview-container");
+            const previewImage = uploader.querySelector(".preview-image");
+            const uploadPrompt = uploader.querySelector(".upload-prompt");
+            const loadingState = uploader.querySelector(".loading-state");
+            const progressBar = uploader.querySelector(".progress-bar");
+            const progressFill = uploader.querySelector(".progress-fill");
+            const removeBtn = uploader.querySelector(".remove-image");
+            const folder = uploader.dataset.folder;
+
+            // Show/hide preview based on current value
+            const updatePreview = (url) => {
+                if (url) {
+                    previewImage.src = url;
+                    previewContainer.style.display = "";
+                    uploadPrompt.classList.add("hidden");
+                } else {
+                    previewContainer.style.display = "none";
+                    uploadPrompt.classList.remove("hidden");
+                }
+            };
+
+            // Click to open file dialog
+            dropZone?.addEventListener("click", (e) => {
+                if (!e.target.closest(".remove-image")) {
+                    fileInput.click();
+                }
+            });
+
+            // Drag events
+            ["dragenter", "dragover"].forEach((eventName) => {
+                dropZone?.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add("dragover");
+                });
+            });
+
+            ["dragleave", "drop"].forEach((eventName) => {
+                dropZone?.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove("dragover");
+                });
+            });
+
+            // Handle drop
+            dropZone?.addEventListener("drop", (e) => {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFile(files[0]);
+                }
+            });
+
+            // Handle file selection
+            fileInput?.addEventListener("change", (e) => {
+                if (e.target.files.length > 0) {
+                    handleFile(e.target.files[0]);
+                }
+            });
+
+            // Remove image
+            removeBtn?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                hiddenInput.value = "";
+                updatePreview("");
+            });
+
+            // Handle paste (for URL)
+            hiddenInput?.addEventListener("paste", (e) => {
+                setTimeout(() => {
+                    const url = hiddenInput.value;
+                    if (
+                        url &&
+                        (url.startsWith("http://") ||
+                            url.startsWith("https://"))
+                    ) {
+                        updatePreview(url);
+                    }
+                }, 100);
+            });
+
+            // Upload file function
+            async function handleFile(file) {
+                if (!file.type.startsWith("image/")) {
+                    window.showToast?.("Solo se permiten imágenes", "error");
+                    return;
+                }
+
+                if (file.size > 10 * 1024 * 1024) {
+                    window.showToast?.(
+                        "La imagen debe ser menor a 10MB",
+                        "error",
+                    );
+                    return;
+                }
+
+                // Show loading state
+                uploadPrompt.classList.add("hidden");
+                previewContainer.style.display = "none";
+                loadingState.classList.remove("hidden");
+                progressBar.classList.remove("hidden");
+
+                const formData = new FormData();
+                formData.append("file", file);
+                formData.append("folder", folder);
+
+                try {
+                    const xhr = new XMLHttpRequest();
+
+                    xhr.upload.addEventListener("progress", (e) => {
+                        if (e.lengthComputable) {
+                            const percent = (e.loaded / e.total) * 100;
+                            progressFill.style.width = percent + "%";
+                        }
+                    });
+
+                    xhr.addEventListener("load", () => {
+                        loadingState.classList.add("hidden");
+                        progressBar.classList.add("hidden");
+                        progressFill.style.width = "0%";
+
+                        if (xhr.status === 200) {
+                            const data = JSON.parse(xhr.responseText);
+                            hiddenInput.value = data.url;
+                            updatePreview(data.url);
+                            window.showToast?.(
+                                "Imagen subida correctamente",
+                                "success",
+                            );
+                        } else {
+                            uploadPrompt.classList.remove("hidden");
+                            window.showToast?.(
+                                "Error al subir la imagen",
+                                "error",
+                            );
+                        }
+                    });
+
+                    xhr.addEventListener("error", () => {
+                        loadingState.classList.add("hidden");
+                        progressBar.classList.add("hidden");
+                        progressFill.style.width = "0%";
+                        uploadPrompt.classList.remove("hidden");
+                        window.showToast?.("Error de conexión", "error");
+                    });
+
+                    xhr.open("POST", "/api/upload/image");
+                    xhr.send(formData);
+                } catch (error) {
+                    loadingState.classList.add("hidden");
+                    progressBar.classList.add("hidden");
+                    uploadPrompt.classList.remove("hidden");
+                    window.showToast?.("Error al subir la imagen", "error");
+                }
+            }
+
+            // Initialize preview if current image exists
+            if (hiddenInput.value) {
+                updatePreview(hiddenInput.value);
+            }
+        });
+    });
+</script>

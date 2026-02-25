@@ -1,0 +1,409 @@
+---
+export const prerender = false;
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { getContacts } from "../../../lib/supabase";
+
+const contacts = await getContacts();
+---
+
+<AdminLayout title="Gestión de Leads" activeSection="leads">
+    <div class="space-y-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-white">Leads</h2>
+                <p class="text-slate-400 text-sm mt-1">
+                    Contactos recibidos desde formularios
+                </p>
+            </div>
+            <div class="flex gap-2">
+                <select
+                    id="status-filter"
+                    class="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm"
+                >
+                    <option value="">Todos los estados</option>
+                    <option value="new">Nuevos</option>
+                    <option value="contacted">Contactados</option>
+                    <option value="converted">Convertidos</option>
+                    <option value="archived">Archivados</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-4 gap-4">
+            <div
+                class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4"
+            >
+                <p class="text-2xl font-bold text-amber-400">
+                    {contacts?.filter((c) => c.status === "new").length || 0}
+                </p>
+                <p class="text-sm text-slate-400">Nuevos</p>
+            </div>
+            <div
+                class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4"
+            >
+                <p class="text-2xl font-bold text-blue-400">
+                    {
+                        contacts?.filter((c) => c.status === "contacted")
+                            .length || 0
+                    }
+                </p>
+                <p class="text-sm text-slate-400">Contactados</p>
+            </div>
+            <div
+                class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4"
+            >
+                <p class="text-2xl font-bold text-emerald-400">
+                    {
+                        contacts?.filter((c) => c.status === "converted")
+                            .length || 0
+                    }
+                </p>
+                <p class="text-sm text-slate-400">Convertidos</p>
+            </div>
+            <div
+                class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4"
+            >
+                <p class="text-2xl font-bold text-white">
+                    {contacts?.length || 0}
+                </p>
+                <p class="text-sm text-slate-400">Total</p>
+            </div>
+        </div>
+
+        <!-- Contacts Table -->
+        <div
+            class="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden"
+        >
+            <table class="w-full">
+                <thead class="bg-slate-900/50">
+                    <tr>
+                        <th
+                            class="text-left px-6 py-4 text-xs font-medium text-slate-400 uppercase"
+                            >Contacto</th
+                        >
+                        <th
+                            class="text-left px-6 py-4 text-xs font-medium text-slate-400 uppercase"
+                            >Mensaje</th
+                        >
+                        <th
+                            class="text-left px-6 py-4 text-xs font-medium text-slate-400 uppercase"
+                            >Fecha</th
+                        >
+                        <th
+                            class="text-center px-6 py-4 text-xs font-medium text-slate-400 uppercase"
+                            >Estado</th
+                        >
+                        <th
+                            class="text-right px-6 py-4 text-xs font-medium text-slate-400 uppercase"
+                            >Acciones</th
+                        >
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700/50" id="contacts-table">
+                    {
+                        contacts && contacts.length > 0 ? (
+                            contacts.map((contact) => (
+                                <tr
+                                    class="hover:bg-slate-700/20 transition-colors contact-row"
+                                    data-id={contact.id}
+                                    data-status={contact.status}
+                                >
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center text-sm font-medium text-white">
+                                                {contact.name
+                                                    .charAt(0)
+                                                    .toUpperCase()}
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-white">
+                                                    {contact.name}
+                                                </p>
+                                                <p class="text-sm text-slate-500">
+                                                    {contact.email}
+                                                </p>
+                                                {contact.phone && (
+                                                    <p class="text-xs text-slate-600">
+                                                        {contact.phone}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <p class="text-sm text-slate-300 line-clamp-2 max-w-xs">
+                                            {contact.message}
+                                        </p>
+                                        {contact.service_interest && (
+                                            <span class="inline-block mt-1 text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded">
+                                                {contact.service_interest}
+                                            </span>
+                                        )}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <p class="text-sm text-slate-400">
+                                            {new Date(
+                                                contact.created_at,
+                                            ).toLocaleDateString("es-ES")}
+                                        </p>
+                                        <p class="text-xs text-slate-500">
+                                            {new Date(
+                                                contact.created_at,
+                                            ).toLocaleTimeString("es-ES", {
+                                                hour: "2-digit",
+                                                minute: "2-digit",
+                                            })}
+                                        </p>
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <select
+                                            class="status-select px-2 py-1 text-xs font-medium rounded-full border-0 cursor-pointer"
+                                            data-id={contact.id}
+                                            style={`background: ${
+                                                contact.status === "new"
+                                                    ? "rgba(245, 158, 11, 0.1)"
+                                                    : contact.status ===
+                                                        "contacted"
+                                                      ? "rgba(59, 130, 246, 0.1)"
+                                                      : contact.status ===
+                                                          "converted"
+                                                        ? "rgba(16, 185, 129, 0.1)"
+                                                        : "rgba(100, 116, 139, 0.1)"
+                                            }; color: ${
+                                                contact.status === "new"
+                                                    ? "#F59E0B"
+                                                    : contact.status ===
+                                                        "contacted"
+                                                      ? "#3B82F6"
+                                                      : contact.status ===
+                                                          "converted"
+                                                        ? "#10B981"
+                                                        : "#64748B"
+                                            }`}
+                                        >
+                                            <option
+                                                value="new"
+                                                selected={
+                                                    contact.status === "new"
+                                                }
+                                            >
+                                                Nuevo
+                                            </option>
+                                            <option
+                                                value="contacted"
+                                                selected={
+                                                    contact.status ===
+                                                    "contacted"
+                                                }
+                                            >
+                                                Contactado
+                                            </option>
+                                            <option
+                                                value="converted"
+                                                selected={
+                                                    contact.status ===
+                                                    "converted"
+                                                }
+                                            >
+                                                Convertido
+                                            </option>
+                                            <option
+                                                value="archived"
+                                                selected={
+                                                    contact.status ===
+                                                    "archived"
+                                                }
+                                            >
+                                                Archivado
+                                            </option>
+                                        </select>
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        <div class="flex items-center justify-end gap-2">
+                                            <a
+                                                href={`mailto:${contact.email}`}
+                                                class="p-2 hover:bg-slate-700/50 rounded-lg transition-colors text-slate-400 hover:text-white"
+                                                title="Enviar email"
+                                            >
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    stroke-width="1.5"
+                                                    stroke="currentColor"
+                                                    class="w-4 h-4"
+                                                >
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+                                                    />
+                                                </svg>
+                                            </a>
+                                            <button
+                                                class="view-btn p-2 hover:bg-slate-700/50 rounded-lg transition-colors text-slate-400 hover:text-white"
+                                                data-contact={JSON.stringify(
+                                                    contact,
+                                                )}
+                                                title="Ver detalles"
+                                            >
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    stroke-width="1.5"
+                                                    stroke="currentColor"
+                                                    class="w-4 h-4"
+                                                >
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
+                                                    />
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                                                    />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td
+                                    colspan="5"
+                                    class="px-6 py-12 text-center text-slate-500"
+                                >
+                                    No hay contactos aún
+                                </td>
+                            </tr>
+                        )
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="modal" class="fixed inset-0 z-50 hidden">
+        <div
+            class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            id="modal-backdrop"
+        >
+        </div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div
+                class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-lg"
+            >
+                <div
+                    class="border-b border-slate-700 px-6 py-4 flex items-center justify-between"
+                >
+                    <h3 class="text-lg font-semibold text-white">
+                        Detalles del contacto
+                    </h3>
+                    <button
+                        id="close-modal"
+                        class="p-2 hover:bg-slate-700 rounded-lg transition-colors text-slate-400 hover:text-white"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="w-5 h-5"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M6 18 18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="p-6 space-y-4" id="modal-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById("modal");
+        const modalContent = document.getElementById("modal-content");
+        const closeBtn = document.getElementById("close-modal");
+        const backdrop = document.getElementById("modal-backdrop");
+        const filter = document.getElementById("status-filter");
+
+        // Filter
+        filter.addEventListener("change", (e) => {
+            const status = e.target.value;
+            document.querySelectorAll(".contact-row").forEach((row) => {
+                if (!status || row.dataset.status === status) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        });
+
+        // Status change
+        document.querySelectorAll(".status-select").forEach((select) => {
+            select.addEventListener("change", async (e) => {
+                const id = e.target.dataset.id;
+                const status = e.target.value;
+
+                const response = await fetch("/api/leads/status", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id, status }),
+                });
+
+                if (response.ok) {
+                    window.showToast("Estado actualizado", "success");
+                    e.target.closest(".contact-row").dataset.status = status;
+                }
+            });
+        });
+
+        // View modal
+        document.querySelectorAll(".view-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const contact = JSON.parse(btn.dataset.contact);
+                modalContent.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center text-lg font-medium text-white">
+                ${contact.name.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <p class="font-semibold text-white">${contact.name}</p>
+                <p class="text-sm text-slate-400">${contact.email}</p>
+              </div>
+            </div>
+            ${contact.phone ? `<p class="text-slate-300"><span class="text-slate-500">Tel:</span> ${contact.phone}</p>` : ""}
+            ${contact.service_interest ? `<p class="text-slate-300"><span class="text-slate-500">Interés:</span> ${contact.service_interest}</p>` : ""}
+            <div class="pt-3 border-t border-slate-700">
+              <p class="text-sm text-slate-500 mb-2">Mensaje:</p>
+              <p class="text-slate-300 whitespace-pre-wrap">${contact.message}</p>
+            </div>
+            <div class="pt-3 text-xs text-slate-500">
+              Recibido el ${new Date(contact.created_at).toLocaleString("es-ES")}
+            </div>
+          </div>
+        `;
+                modal.classList.remove("hidden");
+                document.body.style.overflow = "hidden";
+            });
+        });
+
+        function closeModal() {
+            modal.classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+        closeBtn.addEventListener("click", closeModal);
+        backdrop.addEventListener("click", closeModal);
+    </script>
+</AdminLayout>

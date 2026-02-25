@@ -1,0 +1,167 @@
+---
+interface Props {
+    url?: string;
+    title?: string;
+    class?: string;
+    height?: string;
+}
+
+const {
+    url,
+    title = "Preview",
+    class: className = "",
+    height = "h-64",
+} = Astro.props;
+---
+
+<div
+    class={`web-preview-container rounded-2xl overflow-hidden border border-teal/20 bg-dark/80 ${className}`}
+>
+    <!-- Browser Chrome -->
+    <div
+        class="flex items-center gap-2 px-4 py-2.5 bg-dark/90 border-b border-teal/20"
+    >
+        <div class="flex gap-1.5">
+            <div class="w-2.5 h-2.5 rounded-full bg-red-400/80"></div>
+            <div class="w-2.5 h-2.5 rounded-full bg-yellow-400/80"></div>
+            <div class="w-2.5 h-2.5 rounded-full bg-green-400/80"></div>
+        </div>
+        {
+            url && (
+                <div class="flex-1 mx-3">
+                    <div class="bg-surface/60 rounded-md px-3 py-1 text-[11px] text-white/40 truncate font-mono">
+                        {url}
+                    </div>
+                </div>
+            )
+        }
+    </div>
+
+    <!-- Content -->
+    <div class={`relative ${height} overflow-hidden`}>
+        {
+            url ? (
+                <div class="iframe-scaler">
+                    <iframe
+                        src={url}
+                        title={title}
+                        class="scaled-iframe"
+                        loading="lazy"
+                        sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                        referrerpolicy="no-referrer"
+                    />
+                </div>
+            ) : (
+                <div class="w-full h-full bg-surface flex items-center justify-center">
+                    <div class="text-center">
+                        <div class="w-16 h-16 mx-auto mb-3 bg-teal/20 rounded-full border border-teal/30 flex items-center justify-center text-accent">
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke-width="1.5"
+                                stroke="currentColor"
+                                class="w-7 h-7"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"
+                                />
+                            </svg>
+                        </div>
+                        <p class="text-white/40 text-sm">Vista previa</p>
+                    </div>
+                </div>
+            )
+        }
+
+        <!-- Iframe error overlay (shown via JS when iframe fails to load) -->
+        <div
+            class="iframe-error hidden absolute inset-0 bg-surface flex items-center justify-center"
+        >
+            <div class="text-center px-4">
+                <div
+                    class="w-12 h-12 mx-auto mb-3 bg-teal/20 rounded-full flex items-center justify-center text-white/60"
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="1.5"
+                        stroke="currentColor"
+                        class="w-6 h-6"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+                        ></path>
+                    </svg>
+                </div>
+                <p class="text-white/50 text-sm mb-2">
+                    No se puede mostrar la preview
+                </p>
+                {
+                    url && (
+                        <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-accent text-xs hover:underline"
+                        >
+                            Abrir en nueva pestaña →
+                        </a>
+                    )
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .web-preview-container {
+        transition: all 0.5s ease;
+    }
+    .web-preview-container:hover {
+        box-shadow: 0 0 30px rgba(47, 184, 168, 0.1);
+    }
+
+    /* Scale trick: render iframe at full desktop width, then shrink to fit container */
+    .iframe-scaler {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .scaled-iframe {
+        width: 1440px;
+        height: 1024px;
+        border: 0;
+        /* Scale is calculated to fill the container width: container ~100% / 1440px */
+        /* We use a small value that works for most sizes and rely on clipping for height */
+        transform-origin: top left;
+        pointer-events: none;
+    }
+</style>
+
+<script>
+    function scaleIframes() {
+        document.querySelectorAll(".iframe-scaler").forEach((scaler) => {
+            const iframe = scaler.querySelector(
+                ".scaled-iframe",
+            ) as HTMLElement;
+            if (!iframe) return;
+            const containerWidth = (scaler as HTMLElement).offsetWidth;
+            const scale = containerWidth / 1440;
+            iframe.style.transform = `scale(${scale})`;
+        });
+    }
+
+    // Run on load and resize
+    scaleIframes();
+    window.addEventListener("resize", scaleIframes);
+    // Also run after a short delay (for lazy-loaded content)
+    setTimeout(scaleIframes, 500);
+</script>

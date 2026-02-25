@@ -1,0 +1,79 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Section from "../../components/ui/Section.astro";
+import SpotlightCard from "../../components/ui/SpotlightCard.astro";
+import Backgrounds from "../../components/Backgrounds.astro";
+
+const posts = [
+    {
+        title: "Por qué tu empresa necesita una web rápida en 2024",
+        excerpt:
+            "La velocidad de carga no es solo UX, es SEO. Descubre cómo afecta a tus ventas.",
+        date: "Feb 10, 2024",
+        readTime: "5 min lectura",
+        image: "bg-blue-500/10",
+    },
+    {
+        title: "Astro vs Next.js: ¿Cuál elegir para tu proyecto?",
+        excerpt:
+            "Analizamos las diferencias clave entre los dos frameworks más populares del momento.",
+        date: "Feb 5, 2024",
+        readTime: "8 min lectura",
+        image: "bg-purple-500/10",
+    },
+    {
+        title: "Cómo automatizar el stock de tu tienda online",
+        excerpt:
+            "Olvídate de las hojas de cálculo. Sistemas de gestión que trabajan por ti.",
+        date: "Jan 28, 2024",
+        readTime: "6 min lectura",
+        image: "bg-green-500/10",
+    },
+];
+---
+
+<Layout title="Blog">
+    <Backgrounds type="grid" />
+
+    <Section class="pt-32 pb-3 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold text-white mb-6">
+            Blog & Recursos
+        </h1>
+        <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+            Consejos, guías y novedades sobre desarrollo web y negocio digital.
+        </p>
+    </Section>
+
+    <Section class="pt-0 md:pt-0">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {
+                posts.map((post) => (
+                    <SpotlightCard class="h-full">
+                        <div class="flex flex-col h-full">
+                            <div class={`h-48 ${post.image} w-full`} />
+                            <div class="p-8 flex flex-col flex-grow">
+                                <div class="flex items-center gap-4 text-xs text-gray-500 mb-4">
+                                    <span>{post.date}</span>
+                                    <span>•</span>
+                                    <span>{post.readTime}</span>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mb-3 hover:text-accent transition-colors">
+                                    {post.title}
+                                </h3>
+                                <p class="text-gray-400 mb-6 flex-grow">
+                                    {post.excerpt}
+                                </p>
+                                <a
+                                    href="#"
+                                    class="text-accent font-medium hover:underline mt-auto"
+                                >
+                                    Leer artículo &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </SpotlightCard>
+                ))
+            }
+        </div>
+    </Section>
+</Layout>

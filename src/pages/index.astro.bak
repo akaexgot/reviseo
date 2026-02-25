@@ -1,0 +1,215 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Section from "../components/ui/Section.astro";
+import Button from "../components/ui/Button.astro";
+import Backgrounds from "../components/Backgrounds.astro";
+import BentoGrid from "../components/ui/BentoGrid.astro";
+import BentoGridItem from "../components/ui/BentoGridItemNew.astro";
+
+const services = [
+    {
+        title: "Webs Corporativas",
+        description:
+            "Diseño premium que transmite autoridad. Perfectas para agencias, consultoras y startups.",
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" /></svg>`,
+        class: "md:col-span-2",
+    },
+    {
+        title: "E-commerce",
+        description:
+            "Tiendas ultra-rápidas optimizadas para convertir visitas en ventas.",
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" /></svg>`,
+        class: "md:col-span-1",
+    },
+    {
+        title: "SaaS & Dashboards",
+        description:
+            "Interfaces complejas simplificadas. Paneles de control para gestión de datos.",
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" /></svg>`,
+        class: "md:col-span-1",
+    },
+    {
+        title: "SEO Técnico",
+        description: "Optimizamos el Core Web Vitals para que Google te ame.",
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M15.042 21.672 13.684 16.6m0 0-2.51 2.225.569-9.47 5.227 7.917-3.286-.672ZM12 2.25V4.5m5.834-1.385-1.633 3.536M18 13.5h2.25m-1.385-5.835 3.536 1.633M6.166 6.651l1.633 3.536M2.25 12h4.5M3.385 19.335l3.536-1.634" /></svg>`,
+        class: "md:col-span-2",
+    },
+];
+---
+
+<Layout title="Inicio">
+    <Backgrounds type="beams" />
+
+    <!-- Hero Section -->
+    <section
+        class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden"
+    >
+        <div class="container mx-auto px-4 z-10 text-center">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm text-gray-400 mb-8 hover:bg-white/10 transition-colors cursor-pointer animate-fade-in-up"
+            >
+                <span class="w-2 h-2 rounded-full bg-accent animate-pulse"
+                ></span>
+                v2.0 Disponible
+            </div>
+
+            <h1
+                class="text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/40 mb-8 animate-fade-in-up delay-100"
+            >
+                Crafting <br /> Digitals.
+            </h1>
+
+            <p
+                class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-12 animate-fade-in-up delay-200"
+            >
+                Reviseo crea experiencias web de alto rendimiento. Diseño
+                obsesivo, código limpio y resultados medibles para startups y
+                empresas ambiciosas.
+            </p>
+
+            <div
+                class="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up delay-300"
+            >
+                <Button
+                    href="/contact"
+                    size="lg"
+                    class="bg-white text-black hover:bg-gray-200 border-none shadow-xl"
+                >
+                    Empezar proyecto
+                </Button>
+                <Button
+                    href="/portfolio"
+                    variant="secondary"
+                    size="lg"
+                    class="bg-white/5 border border-white/10 text-white hover:bg-white/10"
+                >
+                    Ver trabajos
+                </Button>
+            </div>
+        </div>
+
+        <!-- Decoration Gradient -->
+        <div
+            class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1000px] h-[400px] bg-accent/20 blur-[120px] rounded-full pointer-events-none opacity-20"
+        >
+        </div>
+    </section>
+
+    <!-- Services Bento Grid -->
+    <Section>
+        <div class="text-center mb-16">
+            <h2
+                class="text-3xl md:text-5xl font-bold text-white tracking-tight mb-4"
+            >
+                Servicios
+            </h2>
+            <p class="text-gray-400 max-w-2xl mx-auto">
+                Todo lo que necesitas para escalar tu presencia digital.
+            </p>
+        </div>
+
+        <BentoGrid>
+            {
+                services.map((service, i) => (
+                    <BentoGridItem
+                        title={service.title}
+                        description={service.description}
+                        class={`${service.class} ${i === 3 || i === 0 ? "md:row-span-2" : ""}`}
+                        icon={service.icon}
+                        header={
+                            <div class="w-full h-full bg-neutral-900 flex items-center justify-center relative overflow-hidden group">
+                                <div class="absolute inset-0 bg-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                <div class="w-20 h-20 bg-white/5 rounded-full border border-white/10 flex items-center justify-center text-white/50 group-hover:scale-110 transition-transform duration-500">
+                                    R
+                                </div>
+                            </div>
+                        }
+                    />
+                ))
+            }
+        </BentoGrid>
+    </Section>
+
+    <!-- Moving Testimonials / Brands -->
+    <Section
+        class="py-10 border-y border-white/5 bg-white/5 backdrop-blur-sm overflow-hidden"
+    >
+        <div
+            class="flex gap-16 animate-scroll w-max hover:[animation-play-state:paused]"
+        >
+            {
+                [1, 2, 3, 4, 5, 6, 7, 8].map(() => (
+                    <div class="flex items-center gap-2 text-2xl font-bold text-white/20 select-none">
+                        <span class="text-3xl">✦</span> REVISEO
+                    </div>
+                ))
+            }
+            {
+                [1, 2, 3, 4, 5, 6, 7, 8].map(() => (
+                    <div class="flex items-center gap-2 text-2xl font-bold text-white/20 select-none">
+                        <span class="text-3xl">✦</span> REVISEO
+                    </div>
+                ))
+            }
+        </div>
+    </Section>
+
+    <!-- CTA Final -->
+    <Section class="relative overflow-hidden">
+        <div
+            class="bg-gradient-to-b from-neutral-900 to-black border border-white/10 rounded-3xl p-12 md:p-24 text-center relative overflow-hidden group"
+        >
+            <div
+                class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-accent/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+            >
+            </div>
+
+            <div class="relative z-10">
+                <h2
+                    class="text-4xl md:text-6xl font-bold text-white tracking-tighter mb-6"
+                >
+                    Ready to Ship?
+                </h2>
+                <p class="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
+                    Dejemos de hablar y empecemos a construir. Tu próxima web
+                    ganadora está a un clic.
+                </p>
+                <Button
+                    href="/contact"
+                    size="lg"
+                    class="bg-accent text-black hover:bg-accent-hover font-bold px-10"
+                >
+                    Lanzar Proyecto 🚀
+                </Button>
+            </div>
+        </div>
+    </Section>
+</Layout>
+
+<style>
+    @keyframes fade-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in-up {
+        animation: fade-in-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        opacity: 0;
+    }
+
+    .delay-100 {
+        animation-delay: 0.1s;
+    }
+    .delay-200 {
+        animation-delay: 0.2s;
+    }
+    .delay-300 {
+        animation-delay: 0.3s;
+    }
+</style>

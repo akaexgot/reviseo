@@ -1,0 +1,190 @@
+---
+export const prerender = false;
+
+// If already logged in, redirect handled by middleware
+---
+
+<!doctype html>
+<html lang="es" class="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="robots" content="noindex, nofollow" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <title>Login | Admin - Reviseo</title>
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: "Inter", sans-serif;
+                background: linear-gradient(
+                    135deg,
+                    #0f172a 0%,
+                    #1e293b 50%,
+                    #0f172a 100%
+                );
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="w-full max-w-md">
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold mb-2">
+                    <span class="text-white">revi</span><span
+                        class="text-emerald-400">seo</span
+                    >
+                </h1>
+                <p class="text-slate-400 text-sm">Panel de Administración</p>
+            </div>
+
+            <!-- Login Card -->
+            <div
+                class="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-8"
+            >
+                <h2 class="text-xl font-semibold text-white mb-6">
+                    Iniciar sesión
+                </h2>
+
+                <!-- Error Message -->
+                <div
+                    id="error-message"
+                    class="hidden mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm"
+                >
+                </div>
+
+                <form id="login-form" class="space-y-5">
+                    <div>
+                        <label
+                            for="email"
+                            class="block text-sm font-medium text-slate-300 mb-2"
+                        >
+                            Email
+                        </label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            required
+                            autocomplete="email"
+                            class="w-full px-4 py-3 bg-slate-900/50 border border-slate-600/50 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                            placeholder="admin@reviseo.com"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            for="password"
+                            class="block text-sm font-medium text-slate-300 mb-2"
+                        >
+                            Contraseña
+                        </label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            required
+                            autocomplete="current-password"
+                            class="w-full px-4 py-3 bg-slate-900/50 border border-slate-600/50 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                            placeholder="••••••••"
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="submit-btn"
+                        class="w-full py-3 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <span>Acceder</span>
+                        <svg
+                            id="loading-spinner"
+                            class="hidden w-5 h-5 animate-spin"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                        >
+                            <circle
+                                class="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                stroke-width="4"></circle>
+                            <path
+                                class="opacity-75"
+                                fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            ></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Back to site -->
+            <div class="text-center mt-6">
+                <a
+                    href="/"
+                    class="text-sm text-slate-500 hover:text-slate-300 transition-colors"
+                >
+                    ← Volver al sitio web
+                </a>
+            </div>
+        </div>
+
+        <script>
+            const form = document.getElementById("login-form");
+            const errorMessage = document.getElementById("error-message");
+            const submitBtn = document.getElementById("submit-btn");
+            const spinner = document.getElementById("loading-spinner");
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const email = document.getElementById("email").value;
+                const password = document.getElementById("password").value;
+
+                // Show loading
+                submitBtn.disabled = true;
+                spinner.classList.remove("hidden");
+                errorMessage.classList.add("hidden");
+
+                try {
+                    const response = await fetch("/api/auth/login", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({ email, password }),
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.error || "Error al iniciar sesión",
+                        );
+                    }
+
+                    // Redirect to admin dashboard
+                    window.location.href = "/admin";
+                } catch (error) {
+                    errorMessage.textContent = error.message;
+                    errorMessage.classList.remove("hidden");
+                    submitBtn.disabled = false;
+                    spinner.classList.add("hidden");
+                }
+            });
+        </script>
+    </body>
+</html>

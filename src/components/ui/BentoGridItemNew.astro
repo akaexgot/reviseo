@@ -1,0 +1,46 @@
+---
+import SpotlightCard from "./SpotlightCard.astro";
+
+interface Props {
+    class?: string;
+    title?: string;
+    description?: string;
+    header?: any;
+    icon?: any;
+}
+
+const { class: className, title, description, header, icon } = Astro.props;
+---
+
+<SpotlightCard
+    class:list={[
+        "row-span-1 border-teal/20 justify-between flex flex-col space-y-4",
+        className,
+    ]}
+    slotClass="p-6 h-full flex flex-col justify-between"
+>
+    {
+        header && (
+            <div class="flex-1 w-full min-h-[6rem] rounded-xl bg-gradient-to-br from-surface to-dark flex items-center justify-center overflow-hidden border border-teal/10">
+                {header}
+            </div>
+        )
+    }
+    <div class="group-hover/bento:translate-x-2 transition duration-200">
+        {icon && <div class="mb-2 text-accent" set:html={icon} />}
+        {
+            title && (
+                <div class="font-sans font-bold text-white mb-2 mt-2">
+                    {title}
+                </div>
+            )
+        }
+        {
+            description && (
+                <div class="font-sans font-normal text-white/60 text-xs">
+                    {description}
+                </div>
+            )
+        }
+    </div>
+</SpotlightCard>
