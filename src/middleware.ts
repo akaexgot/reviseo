@@ -8,7 +8,7 @@ const PROTECTED_ROUTES = ['/admin'];
 const PUBLIC_ADMIN_ROUTES = ['/admin/login'];
 
 // Routes excluded from maintenance mode (always accessible)
-const MAINTENANCE_EXCLUDED = ['/maintenance', '/admin', '/api', '/favicon.svg'];
+const MAINTENANCE_EXCLUDED = ['/maintenance', '/admin', '/api', '/favicon.svg', '/demo-cbd'];
 
 export const onRequest = defineMiddleware(async (context, next) => {
     const { pathname } = context.url;
