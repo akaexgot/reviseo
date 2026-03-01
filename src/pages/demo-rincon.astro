@@ -1,0 +1,1222 @@
+---
+// Demo page for El Rincón de la Barca - Gastrobar Innovador
+---
+
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>El Rincón de la Barca | Gastrobar Moderno</title>
+        <meta
+            name="description"
+            content="Demo de El Rincón de la Barca - Innovador gastrobar situado en el corazón de Chipiona."
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            /* ─── Reset & Base ─── */
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            html {
+                scroll-behavior: smooth;
+            }
+
+            :root {
+                --bg: #0b0f15;
+                --bg-glass: rgba(18, 24, 33, 0.4);
+                --accent: #e5b267;
+                --accent-glow: rgba(229, 178, 103, 0.4);
+                --text: #ffffff;
+                --text-muted: #8b96a5;
+                --border-glass: rgba(255, 255, 255, 0.08);
+            }
+            body {
+                background-color: var(--bg);
+                color: var(--text);
+                font-family: "Outfit", sans-serif;
+                overflow-x: hidden;
+                line-height: 1.6;
+            }
+            h1,
+            h2,
+            h3,
+            h4,
+            .serif {
+                font-family: "Cormorant Garamond", serif;
+                letter-spacing: -0.01em;
+            }
+            a {
+                text-decoration: none;
+                color: inherit;
+            }
+            ul {
+                list-style: none;
+            }
+            button {
+                background: none;
+                border: none;
+                cursor: pointer;
+                font-family: inherit;
+                color: inherit;
+            }
+            img {
+                display: block;
+                max-width: 100%;
+                object-fit: cover;
+            }
+
+            /* ─── Ambient Background ─── */
+            .ambient-bg {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                z-index: -1;
+                overflow: hidden;
+                pointer-events: none;
+                background: url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1920&auto=format&fit=crop")
+                    center/cover no-repeat;
+            }
+            .ambient-overlay {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    to bottom,
+                    rgba(11, 15, 21, 0.85) 0%,
+                    rgba(11, 15, 21, 0.95) 100%
+                );
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+
+            /* ─── Grid & Containers ─── */
+            .wrapper {
+                max-width: 1400px;
+                margin: 0 auto;
+                padding: 0 5%;
+            }
+
+            /* ─── Reveal Animations ─── */
+            .reveal {
+                opacity: 0;
+                transform: translateY(30px);
+                transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .reveal.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            /* ─── Glassmorphism ─── */
+            .glass {
+                background: var(--bg-glass);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                border: 1px solid var(--border-glass);
+                border-radius: 4px;
+            }
+
+            /* ─── Navbar ─── */
+            .header {
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 90%;
+                max-width: 1200px;
+                z-index: 100;
+                transition: all 0.4s ease;
+            }
+            .nav-container {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 15px 30px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            }
+            .nav-logo {
+                font-size: 1.2rem;
+                font-weight: 800;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--text);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .nav-logo span {
+                color: var(--accent);
+            }
+
+            .nav-links {
+                display: flex;
+                gap: 35px;
+            }
+            .nav-links a {
+                font-size: 0.85rem;
+                font-weight: 500;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: var(--text-muted);
+                transition: color 0.3s;
+                position: relative;
+            }
+            .nav-links a:hover {
+                color: var(--text);
+            }
+            .nav-links a::after {
+                content: "";
+                position: absolute;
+                bottom: -5px;
+                left: 0;
+                width: 0;
+                height: 2px;
+                background: var(--accent);
+                transition: width 0.3s;
+            }
+            .nav-links a:hover::after {
+                width: 100%;
+            }
+
+            .nav-cta {
+                padding: 12px 28px;
+                background: var(--text);
+                color: var(--bg);
+                border-radius: 100px;
+                font-weight: 700;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                transition:
+                    transform 0.3s,
+                    box-shadow 0.3s;
+            }
+            .nav-cta:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
+            }
+
+            /* ─── Hero Section ─── */
+            .hero {
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                padding-top: 100px;
+            }
+            .hero .wrapper {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 50px;
+                align-items: center;
+                width: 100%;
+            }
+            .hero-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                padding: 8px 16px;
+                border-radius: 100px;
+                background: rgba(229, 178, 103, 0.1);
+                color: var(--accent);
+                border: 1px solid rgba(229, 178, 103, 0.2);
+                font-size: 0.75rem;
+                font-weight: 700;
+                letter-spacing: 0.15em;
+                text-transform: uppercase;
+                margin-bottom: 30px;
+            }
+            .hero-title {
+                font-size: clamp(3.5rem, 6vw, 5.5rem);
+                font-weight: 800;
+                line-height: 1;
+                letter-spacing: -0.02em;
+                margin-bottom: 30px;
+            }
+            .hero-title span {
+                color: transparent;
+                -webkit-text-stroke: 1px var(--text);
+            }
+            .hero-title .accent-text {
+                color: var(--accent);
+                -webkit-text-stroke: 0;
+            }
+            .hero-desc {
+                font-size: 1.15rem;
+                color: var(--text-muted);
+                max-width: 480px;
+                margin-bottom: 40px;
+            }
+            .hero-gallery {
+                position: relative;
+                height: 600px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+            .hero-img-main {
+                width: 80%;
+                height: 80%;
+                border-radius: 4px;
+                object-fit: cover;
+                z-index: 2;
+                box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+                transform: rotate(-3deg);
+                transition: transform 0.5s ease;
+            }
+            .hero-img-main:hover {
+                transform: rotate(0deg) scale(1.02);
+            }
+
+            .hero-img-sub {
+                position: absolute;
+                bottom: 5%;
+                right: 0;
+                width: 45%;
+                height: 40%;
+                border-radius: 4px;
+                object-fit: cover;
+                z-index: 3;
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+                border: 1px solid var(--border-glass);
+                transform: rotate(6deg);
+            }
+
+            /* ─── Marquee ─── */
+            .marquee {
+                padding: 24px 0;
+                border-top: 1px solid var(--border-glass);
+                border-bottom: 1px solid var(--border-glass);
+                overflow: hidden;
+                background: rgba(0, 0, 0, 0.2);
+                display: flex;
+                white-space: nowrap;
+            }
+            .marquee-inner {
+                display: flex;
+                animation: marquee 20s linear infinite;
+            }
+            .marquee-item {
+                display: inline-flex;
+                align-items: center;
+                gap: 20px;
+                margin: 0 40px;
+                font-size: 0.9rem;
+                font-weight: 700;
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                color: var(--text-muted);
+            }
+            .marquee-item span {
+                color: var(--accent);
+            }
+            @keyframes marquee {
+                0% {
+                    transform: translateX(0);
+                }
+                100% {
+                    transform: translateX(-50%);
+                }
+            }
+
+            /* ─── Cinematic Menu ─── */
+            .menu-section {
+                padding: 150px 0;
+            }
+            .section-header {
+                text-align: center;
+                margin-bottom: 80px;
+            }
+            .section-header h2 {
+                font-size: clamp(2.5rem, 4vw, 4rem);
+                font-weight: 800;
+            }
+            .section-header h2 span {
+                color: var(--accent);
+            }
+            .section-header p {
+                color: var(--text-muted);
+                max-width: 500px;
+                margin: 20px auto 0;
+                font-size: 1.1rem;
+            }
+
+            .cards-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 30px;
+            }
+            .card {
+                position: relative;
+                border-radius: 4px;
+                overflow: hidden;
+                aspect-ratio: 3/4;
+                cursor: pointer;
+            }
+            .card img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.8s ease;
+            }
+            .card:hover img {
+                transform: scale(1.08);
+            }
+
+            .card-overlay {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    to top,
+                    rgba(0, 0, 0, 0.9) 0%,
+                    rgba(0, 0, 0, 0.2) 60%,
+                    transparent 100%
+                );
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-end;
+                padding: 40px 30px;
+            }
+            .card-tag {
+                align-self: flex-start;
+                padding: 6px 14px;
+                background: var(--bg-glass);
+                backdrop-filter: blur(10px);
+                border: 1px solid var(--border-glass);
+                border-radius: 100px;
+                font-size: 0.7rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--accent);
+                margin-bottom: auto;
+            }
+            .card-content {
+                transform: translateY(20px);
+                transition: transform 0.4s ease;
+            }
+            .card:hover .card-content {
+                transform: translateY(0);
+            }
+
+            .card h3 {
+                font-size: 2rem;
+                font-weight: 600;
+                line-height: 1.1;
+                margin-bottom: 12px;
+            }
+            .card p {
+                color: var(--text-muted);
+                font-size: 0.95rem;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .play-btn-float {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%) scale(0.8);
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                background: var(--accent);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                opacity: 0;
+                transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                box-shadow: 0 0 40px var(--accent-glow);
+            }
+            .card:hover .play-btn-float {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            .play-btn-float svg {
+                width: 30px;
+                height: 30px;
+                fill: var(--bg);
+                margin-left: 4px;
+            }
+
+            /* ─── Experience Section ─── */
+            .experience {
+                padding: 100px 0;
+            }
+            .exp-container {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 80px;
+                align-items: center;
+                padding: 60px;
+            }
+            .exp-text h2 {
+                font-size: 3rem;
+                font-weight: 800;
+                line-height: 1.1;
+                margin-bottom: 25px;
+            }
+            .exp-text p {
+                color: var(--text-muted);
+                font-size: 1.1rem;
+                margin-bottom: 30px;
+            }
+            .exp-features {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+            .feature {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+            .feature-icon {
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.05);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                color: var(--accent);
+            }
+            .feature-icon svg {
+                width: 24px;
+                height: 24px;
+            }
+            .feature-text {
+                font-weight: 600;
+                font-size: 1.05rem;
+            }
+
+            /* ─── Footer ─── */
+            .footer {
+                padding: 80px 0 40px;
+                border-top: 1px solid var(--border-glass);
+                margin-top: 50px;
+            }
+            .footer-grid {
+                display: grid;
+                grid-template-columns: 2fr 1fr 1fr;
+                gap: 50px;
+                margin-bottom: 60px;
+            }
+            .footer-brand h3 {
+                font-size: 2rem;
+                font-weight: 800;
+                margin-bottom: 20px;
+            }
+            .footer-brand p {
+                color: var(--text-muted);
+                max-width: 300px;
+                font-size: 0.95rem;
+            }
+            .footer-title {
+                font-size: 1.1rem;
+                font-weight: 700;
+                margin-bottom: 25px;
+                color: var(--accent);
+            }
+            .footer-links {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+            }
+            .footer-links a {
+                color: var(--text-muted);
+                font-size: 0.95rem;
+                transition: color 0.3s;
+            }
+            .footer-links a:hover {
+                color: var(--text);
+            }
+
+            .footer-bottom {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding-top: 30px;
+                border-top: 1px solid var(--border-glass);
+            }
+            .copyright {
+                color: var(--text-muted);
+                font-size: 0.85rem;
+            }
+            .demo-badge {
+                padding: 6px 12px;
+                background: rgba(255, 255, 255, 0.05);
+                border-radius: 100px;
+                font-size: 0.75rem;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                color: var(--text-muted);
+            }
+
+            /* ─── Video Modal ─── */
+            .video-modal {
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.9);
+                z-index: 10000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.4s ease;
+                backdrop-filter: blur(15px);
+            }
+            .video-modal.active {
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .video-modal-content {
+                position: relative;
+                width: 90%;
+                max-width: 1000px;
+                transform: scale(0.95);
+                transition: transform 0.4s
+                    cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                border-radius: 20px;
+                overflow: hidden;
+            }
+            .video-modal.active .video-modal-content {
+                transform: scale(1);
+            }
+            .video-modal video {
+                width: 100%;
+                display: block;
+                max-height: 80vh;
+                object-fit: contain;
+                background: #000;
+            }
+            .video-close {
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                width: 40px;
+                height: 40px;
+                background: rgba(0, 0, 0, 0.5);
+                border-radius: 50%;
+                color: #fff;
+                font-size: 1.5rem;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 2;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                transition: all 0.3s;
+            }
+            .video-close:hover {
+                background: var(--accent);
+                color: var(--bg);
+                transform: rotate(90deg);
+            }
+
+            /* ─── Toast ─── */
+            #toast {
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%) translateY(20px);
+                background: var(--text);
+                color: var(--bg);
+                padding: 16px 32px;
+                border-radius: 100px;
+                font-weight: 700;
+                font-size: 0.9rem;
+                z-index: 9999;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            }
+            #toast.show {
+                opacity: 1;
+                visibility: visible;
+                transform: translateX(-50%) translateY(0);
+            }
+
+            /* ─── Hamburger / Mobile Menu ─── */
+            .hamburger-btn {
+                display: none;
+                flex-direction: column;
+                justify-content: space-around;
+                width: 30px;
+                height: 20px;
+                z-index: 1001;
+                background: transparent;
+                border: none;
+                cursor: pointer;
+            }
+            .hamburger-btn span {
+                width: 100%;
+                height: 2px;
+                background: var(--text);
+                border-radius: 2px;
+                transition: all 0.3s;
+                transform-origin: left;
+            }
+            .hamburger-btn.active span:nth-child(1) {
+                transform: rotate(45deg);
+            }
+            .hamburger-btn.active span:nth-child(2) {
+                opacity: 0;
+            }
+            .hamburger-btn.active span:nth-child(3) {
+                transform: rotate(-45deg);
+            }
+            .mobile-menu-close {
+                position: absolute;
+                top: 30px;
+                right: 30px;
+                font-size: 3rem;
+                color: var(--text);
+                background: none;
+                border: none;
+                cursor: pointer;
+                transition: color 0.3s;
+                z-index: 1002;
+            }
+            .mobile-menu-close:hover {
+                color: var(--accent);
+            }
+
+            .mobile-menu {
+                position: fixed;
+                inset: 0;
+                background: rgba(11, 15, 21, 0.98);
+                z-index: 1000;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.4s ease;
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+            }
+            .mobile-menu.active {
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .mobile-menu-inner {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 25px;
+                transform: translateY(30px);
+                transition: transform 0.4s ease;
+            }
+            .mobile-menu.active .mobile-menu-inner {
+                transform: translateY(0);
+            }
+            .mobile-link {
+                font-size: 1.5rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                color: var(--text);
+                transition: color 0.3s;
+            }
+            .mobile-link:hover {
+                color: var(--accent);
+            }
+
+            /* ─── Responsive ─── */
+            @media (max-width: 1024px) {
+                .hero .wrapper {
+                    grid-template-columns: 1fr;
+                    text-align: center;
+                }
+                .hero-desc {
+                    margin: 0 auto 40px;
+                }
+                .hero-gallery {
+                    height: 450px;
+                    margin-top: 40px;
+                }
+                .cards-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                .exp-container {
+                    grid-template-columns: 1fr;
+                    padding: 40px 30px;
+                    text-align: center;
+                }
+                .exp-features {
+                    align-items: center;
+                }
+                .footer-grid {
+                    grid-template-columns: 1fr 1fr;
+                }
+            }
+            @media (max-width: 768px) {
+                .nav-links,
+                .nav-cta {
+                    display: none;
+                }
+                .hamburger-btn {
+                    display: flex;
+                }
+                .hero-title {
+                    font-size: 3rem;
+                }
+                .cards-grid {
+                    grid-template-columns: 1fr;
+                }
+                .card {
+                    aspect-ratio: 4/3;
+                }
+                .footer-grid {
+                    grid-template-columns: 1fr;
+                    text-align: center;
+                }
+                .footer-brand p {
+                    margin: 0 auto;
+                }
+                .footer-bottom {
+                    flex-direction: column;
+                    gap: 20px;
+                    text-align: center;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <!-- Ambient BG Elements -->
+        <div class="ambient-bg">
+            <div class="ambient-overlay"></div>
+        </div>
+
+        <!-- ══════ NAVBAR ══════ -->
+        <header class="header glass" id="navbar">
+            <div class="nav-container">
+                <a href="#" class="nav-logo user-action">La<span>Barca</span></a
+                >
+                <nav class="nav-links">
+                    <a href="#" class="user-action">Carta</a>
+                    <a href="#" class="user-action">Reservar</a>
+                    <a href="#" class="user-action">Sobre Nosotros</a>
+                    <a href="#" class="user-action">Contacto</a>
+                </nav>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <button class="nav-cta user-action">Reserva Privada</button>
+                    <button
+                        class="hamburger-btn"
+                        id="hamburgerBtn"
+                        aria-label="Menu"
+                    >
+                        <span></span><span></span><span></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ══════ MOBILE MENU ══════ -->
+        <div class="mobile-menu" id="mobileMenu">
+            <button
+                class="mobile-menu-close menu-close"
+                id="mobileMenuClose"
+                aria-label="Close menu">&times;</button
+            >
+            <div class="mobile-menu-inner">
+                <a href="#" class="mobile-link user-action menu-close">Carta</a>
+                <a href="#" class="mobile-link user-action menu-close"
+                    >Reservar</a
+                >
+                <a href="#" class="mobile-link user-action menu-close"
+                    >Sobre Nosotros</a
+                >
+                <a href="#" class="mobile-link user-action menu-close"
+                    >Contacto</a
+                >
+                <button
+                    class="nav-cta user-action menu-close"
+                    style="display: block; margin-top: 20px;"
+                    >Reserva Privada</button
+                >
+            </div>
+        </div>
+
+        <!-- ══════ HERO ══════ -->
+        <section class="hero">
+            <div class="wrapper">
+                <div class="hero-content reveal">
+                    <div class="hero-badge">Gastrobar & Experiencia</div>
+                    <h1 class="hero-title">
+                        Redefiniendo<br />
+                        el <span>sabor</span><br />
+                        <span class="accent-text">en Chipiona.</span>
+                    </h1>
+                    <p class="hero-desc">
+                        Descubre un concepto culinario donde los límites
+                        desaparecen. Platos de autor que despiertan los sentidos
+                        en un entorno estéticamente vanguardista, diseñado para
+                        encantar.
+                    </p>
+                    <button
+                        class="nav-cta user-action"
+                        style="padding: 16px 40px; font-size: 1rem;"
+                        >Explorar Menú</button
+                    >
+                </div>
+
+                <div
+                    class="hero-gallery reveal"
+                    style="transition-delay: 200ms;"
+                >
+                    <img
+                        class="hero-img-main"
+                        src="https://images.unsplash.com/photo-1544148103-0773bf10d330?q=80&w=800&auto=format&fit=crop"
+                        alt="Ambiente moderno"
+                    />
+                    <img
+                        class="hero-img-sub"
+                        src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=600&auto=format&fit=crop"
+                        alt="Detalle culinario"
+                    />
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════ MARQUEE ══════ -->
+        <section class="marquee user-action">
+            <div class="marquee-inner">
+                <div class="marquee-item">Alta Cocina <span>●</span></div>
+                <div class="marquee-item">
+                    Diseño Vanguardista <span>●</span>
+                </div>
+                <div class="marquee-item">Producto Local <span>●</span></div>
+                <div class="marquee-item">
+                    Coctelería de Autor <span>●</span>
+                </div>
+                <div class="marquee-item">Alta Cocina <span>●</span></div>
+                <div class="marquee-item">
+                    Diseño Vanguardista <span>●</span>
+                </div>
+                <div class="marquee-item">Producto Local <span>●</span></div>
+                <div class="marquee-item">
+                    Coctelería de Autor <span>●</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════ CINEMATIC MENU (VIDEOS) ══════ -->
+        <section class="menu-section wrapper">
+            <div class="section-header reveal">
+                <h2>Obras <span>Maestras</span></h2>
+                <p>
+                    Nuestra selección de platos insignia, presentados para
+                    estimular la vista antes que el paladar.
+                </p>
+            </div>
+
+            <div class="cards-grid">
+                <!-- Card 1 -->
+                <div
+                    class="card reveal"
+                    onclick="window.openDemoVideo('/videos/HuevosBenedictinosSalmon_SendaCafe_Gourmeats.mp4')"
+                >
+                    <img
+                        src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=600&auto=format&fit=crop"
+                        alt="Huevos Benedictinos Salmón"
+                    />
+                    <div class="card-overlay">
+                        <span class="card-tag">El Creador</span>
+                        <div class="card-content">
+                            <h3>Huevos Benedictinos con Salmón</h3>
+                            <p>
+                                Brioche artesanal tostado en mantequilla, salmón
+                                noruego ahumado y salsa holandesa emulsionada al
+                                momento.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="play-btn-float">
+                        <svg viewBox="0 0 24 24"
+                            ><path d="M8 5v14l11-7z"></path></svg
+                        >
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div
+                    class="card reveal"
+                    style="transition-delay: 150ms;"
+                    onclick="window.openDemoVideo('/videos/SandwichLucyInTheSky_SendaCafe_Gourmeats.mp4')"
+                >
+                    <img
+                        src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?q=80&w=600&auto=format&fit=crop"
+                        alt="Sándwich Lucy In The Sky"
+                    />
+                    <div class="card-overlay">
+                        <span class="card-tag">Firma de la Casa</span>
+                        <div class="card-content">
+                            <h3>Sándwich Lucy In The Sky</h3>
+                            <p>
+                                Tributo a lo exquisito. Combinación secreta de
+                                ingredientes frescos abrazados por panes
+                                seleccionados de masa madre.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="play-btn-float">
+                        <svg viewBox="0 0 24 24"
+                            ><path d="M8 5v14l11-7z"></path></svg
+                        >
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div
+                    class="card reveal"
+                    style="transition-delay: 300ms;"
+                    onclick="window.openDemoVideo('/videos/TostaCaprese_SendaCafe_Gourmeats.mp4')"
+                >
+                    <img
+                        src="https://images.unsplash.com/photo-1505253758473-96b7015fcd40?q=80&w=600&auto=format&fit=crop"
+                        alt="Tosta Caprese"
+                    />
+                    <div class="card-overlay">
+                        <span class="card-tag">Minimalismo Puro</span>
+                        <div class="card-content">
+                            <h3>Tosta Caprese Reinterpretada</h3>
+                            <p>
+                                Tomates heirloom confitados, mozzarella di
+                                búfala fundente y un pesto ligero de albahaca
+                                fresca en texturas.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="play-btn-float">
+                        <svg viewBox="0 0 24 24"
+                            ><path d="M8 5v14l11-7z"></path></svg
+                        >
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════ EXPERIENCE ══════ -->
+        <section class="experience wrapper">
+            <div class="exp-container glass reveal">
+                <div class="exp-text">
+                    <h2>Arte<br />Atmosférico.</h2>
+                    <p>
+                        La estética no es secundaria; es el prólogo del sabor.
+                        Cada rincón de nuestro gastrobar ha sido cuidadosamente
+                        diseñado para potenciar tu experiencia sensorial.
+                    </p>
+                    <div class="exp-features">
+                        <div class="feature">
+                            <div class="feature-icon">
+                                <svg
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    ><path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+                                    ></path></svg
+                                >
+                            </div>
+                            <span class="feature-text"
+                                >Iluminación de Diseño Adaptativa</span
+                            >
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon">
+                                <svg
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    ><path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
+                                    ></path></svg
+                                >
+                            </div>
+                            <span class="feature-text"
+                                >Acústica Musical Envolvente</span
+                            >
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="exp-image"
+                    style="height: 100%; min-height: 400px; border-radius: 4px; overflow: hidden;"
+                >
+                    <img
+                        src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?q=80&w=800&auto=format&fit=crop"
+                        style="width: 100%; height: 100%; object-fit: cover;"
+                        alt="Gastrobar Interior"
+                    />
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════ FOOTER ══════ -->
+        <footer class="footer wrapper reveal">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>La Barca.</h3>
+                    <p>
+                        Innovación gastronómica, diseño contemporáneo y el alma
+                        de Chipiona en cada detalle.
+                    </p>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-title">Descubre</h4>
+                    <div class="footer-links">
+                        <a href="#" class="user-action">Menú Degustación</a>
+                        <a href="#" class="user-action">La Bodega</a>
+                        <a href="#" class="user-action">Reservas</a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-title">Contacto</h4>
+                    <div class="footer-links">
+                        <a href="#" class="user-action">Ubicación</a>
+                        <a href="#" class="user-action">Prensa & Medios</a>
+                        <a href="#" class="user-action">hola@labarca.com</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span class="copyright"
+                    >© 2026 El Rincón de la Barca. Gastrobar Boutique.</span
+                >
+                <span class="demo-badge">DISEÑO CONCEPTUAL</span>
+            </div>
+        </footer>
+
+        <!-- ══════ TOAST ══════ -->
+        <div id="toast">
+            Interacción no disponible en la demostración visual.
+        </div>
+
+        <!-- ══════ VIDEO MODAL ══════ -->
+        <div class="video-modal" id="videoModal">
+            <div class="video-modal-content">
+                <button class="video-close" id="closeVideoModal">&times;</button
+                >
+                <video id="demoVideoPlayer" controls playsinline>
+                    <source id="demoVideoSource" src="" type="video/mp4" />
+                </video>
+            </div>
+        </div>
+
+        <!-- ══════ SCRIPTS ══════ -->
+        <script>
+            // Mobile Menu
+            const hamburgerBtn = document.getElementById("hamburgerBtn");
+            const mobileMenu = document.getElementById("mobileMenu");
+
+            function toggleMenu() {
+                if (hamburgerBtn && mobileMenu) {
+                    hamburgerBtn.classList.toggle("active");
+                    mobileMenu.classList.toggle("active");
+                    document.body.style.overflow =
+                        mobileMenu.classList.contains("active") ? "hidden" : "";
+                }
+            }
+            if (hamburgerBtn)
+                hamburgerBtn.addEventListener("click", toggleMenu);
+
+            document.querySelectorAll(".menu-close").forEach((el) => {
+                el.addEventListener("click", () => {
+                    if (mobileMenu?.classList.contains("active")) toggleMenu();
+                });
+            });
+
+            // Reveal Animation
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px",
+            };
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("active");
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            document
+                .querySelectorAll(".reveal")
+                .forEach((el) => observer.observe(el));
+
+            // Demo Toast
+            function showDemoToast() {
+                const toast = document.getElementById("toast");
+                if (!toast) return;
+                toast.classList.remove("show");
+                void toast.offsetWidth; // reset animation
+                toast.classList.add("show");
+                setTimeout(() => toast.classList.remove("show"), 3000);
+            }
+            document.querySelectorAll(".user-action").forEach((el) => {
+                el.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    showDemoToast();
+                });
+            });
+
+            // Video Modal Functionality
+            const videoModal = document.getElementById("videoModal");
+            const closeVideoBtn = document.getElementById("closeVideoModal");
+            const videoPlayer = document.getElementById(
+                "demoVideoPlayer",
+            ) as HTMLVideoElement;
+            const videoSource = document.getElementById(
+                "demoVideoSource",
+            ) as HTMLSourceElement;
+
+            function openVideo(src: string) {
+                if (videoModal && videoPlayer && videoSource) {
+                    videoSource.src = src;
+                    videoPlayer.load();
+                    videoModal.classList.add("active");
+                    videoPlayer
+                        .play()
+                        .catch((e) => console.log("Autoplay check:", e));
+                }
+            }
+            function closeVideo() {
+                if (videoModal && videoPlayer) {
+                    videoModal.classList.remove("active");
+                    videoPlayer.pause();
+                    videoPlayer.currentTime = 0;
+                }
+            }
+
+            if (closeVideoBtn)
+                closeVideoBtn.addEventListener("click", closeVideo);
+            if (videoModal) {
+                videoModal.addEventListener("click", (e) => {
+                    if (e.target === videoModal) closeVideo();
+                });
+            }
+            // Expose globally
+            (window as any).openDemoVideo = openVideo;
+        </script>
+    </body>
+</html>
