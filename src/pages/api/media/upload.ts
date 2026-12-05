@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { uploadToCloudinary } from '../../../lib/cloudinary';
-import { createMedia } from '../../../lib/supabase';
+import { createMedia } from '../../../lib/content';
 
 export const prerender = false;
 

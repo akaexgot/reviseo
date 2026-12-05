@@ -1,7 +1,8 @@
 ---
+import "../styles/tailwind.css";
 // Maintenance page - standalone, no Layout import to avoid header/footer
 import "@fontsource/inter";
-import { getSiteSettings } from "../lib/supabase";
+import { getSiteSettings } from "../lib/content";
 
 const settings = await getSiteSettings();
 const contactEmail = settings?.contact_email || "hola@reviseo.com";

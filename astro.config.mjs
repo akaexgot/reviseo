@@ -1,5 +1,4 @@
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
 import node from '@astrojs/node';
 
 export default defineConfig({
@@ -7,5 +6,10 @@ export default defineConfig({
   adapter: node({
     mode: 'standalone'
   }),
-  integrations: [tailwind()]
+  security: {
+    allowedDomains: [
+      { protocol: 'https', hostname: 'reviseo.es' },
+      { protocol: 'https', hostname: 'www.reviseo.es' },
+    ],
+  }
 });

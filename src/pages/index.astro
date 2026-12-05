@@ -7,7 +7,7 @@ import BentoGrid from "../components/ui/BentoGrid.astro";
 import BentoGridItem from "../components/ui/BentoGridItemNew.astro";
 import WebPreview from "../components/ui/WebPreview.astro";
 import PhoneMockup from "../components/ui/PhoneMockup.astro";
-import { getServices } from "../lib/supabase";
+import { defaultProjects, getProjects, getServices } from "../lib/content";
 
 // Fallback services if DB is empty
 const defaultServices = [
@@ -76,6 +76,10 @@ try {
 } catch (e) {
     // Use defaults
 }
+let featured: any[] = defaultProjects;
+try {
+    featured = (await getProjects()).filter(project => project.is_featured).slice(0, 4);
+} catch {}
 ---
 
 <Layout title="Inicio">
@@ -267,6 +271,28 @@ try {
         </div>
     </Section>
 
+    <Section class="pt-8">
+        <div class="flex flex-wrap items-end justify-between gap-5 mb-8">
+            <div>
+                <h2 class="text-3xl md:text-5xl font-bold text-white">Proyectos reales</h2>
+                <p class="text-white/65 mt-3">Webs en producción, de la presentación de servicios al comercio electrónico.</p>
+            </div>
+            <a href="/portfolio" class="font-semibold text-accent hover:text-white">Ver portfolio ?</a>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map(project => (
+                <a href={'/portfolio/' + project.slug} class="block overflow-hidden rounded-2xl border border-white/15 bg-surface hover:border-accent/70 focus-visible:outline focus-visible:outline-accent">
+                    {project.featured_image && <img class="w-full aspect-[16/10] object-cover object-top" src={project.featured_image} alt={'Web de ' + project.title} loading="lazy" decoding="async" />}
+                    <div class="p-5">
+                        <p class="text-white/60 text-sm">{project.category}</p>
+                        <h3 class="font-semibold text-white mt-1">{project.title}</h3>
+                    </div>
+                </a>
+            ))}
+        </div>
+    </Section>
+
+
     <!-- Responsive Design Section -->
     <Section class="py-16 md:py-24 overflow-hidden">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
@@ -339,7 +365,7 @@ try {
 
             <!-- Right: Phone Mockup with animation -->
             <div class="flex justify-center md:justify-end">
-                <PhoneMockup url="https://reviseo.com" />
+                <PhoneMockup url="https://reviseo.es" />
             </div>
         </div>
     </Section>

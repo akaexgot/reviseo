@@ -5,7 +5,7 @@ import {
     updateBlogPost,
     deleteBlogPost,
     getBlogCategories
-} from '../../../lib/supabase';
+} from '../../../lib/content';
 
 export const GET: APIRoute = async ({ url }) => {
     try {

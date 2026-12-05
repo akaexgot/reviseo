@@ -2,7 +2,7 @@
 export const prerender = false;
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import ImageUpload from "../../../components/admin/ImageUpload.astro";
-import { getTeamMembers } from "../../../lib/supabase";
+import { getTeamMembers } from "../../../lib/content";
 
 const members = (await getTeamMembers(false)) || [];
 ---

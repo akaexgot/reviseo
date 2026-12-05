@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { updateContactStatus } from '../../../lib/supabase';
+import { updateContactStatus } from '../../../lib/content';
 
 export const prerender = false;
 

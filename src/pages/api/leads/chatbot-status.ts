@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { updateChatbotLeadStatus, deleteChatbotLead } from '../../../lib/supabase';
+import { updateChatbotLeadStatus, deleteChatbotLead } from '../../../lib/content';
 
 export const prerender = false;
 

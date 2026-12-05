@@ -4,7 +4,7 @@ import {
     createTeamMember,
     updateTeamMember,
     deleteTeamMember
-} from '../../../lib/supabase';
+} from '../../../lib/content';
 
 export const GET: APIRoute = async () => {
     try {

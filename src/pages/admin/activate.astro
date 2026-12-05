@@ -1,0 +1,63 @@
+---
+import "../../styles/tailwind.css";
+import "@fontsource/inter";
+---
+<!doctype html>
+<html lang="es" class="dark">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Activar cuenta | Reviseo</title>
+    </head>
+    <body class="min-h-screen bg-slate-950 text-white grid place-items-center p-5 antialiased">
+        <main class="w-full max-w-md rounded-3xl border border-slate-700 bg-slate-900 p-7 sm:p-10">
+            <a href="/" class="text-xl font-bold">revi<span class="text-emerald-400">seo</span></a>
+            <h1 class="text-3xl font-semibold mt-8 mb-2">Activa tu cuenta</h1>
+            <p class="text-slate-400 mb-7">Usa el código que recibiste y elige una contraseña.</p>
+            <form id="activate" class="space-y-5">
+                <label class="block text-sm">Correo
+                    <input name="email" type="email" autocomplete="username" required class="field" />
+                </label>
+                <label class="block text-sm">Código de activación
+                    <input name="code" type="password" maxlength="100" autocomplete="one-time-code" required class="field" />
+                </label>
+                <label class="block text-sm">Contraseña (mínimo 12 caracteres)
+                    <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required class="field" />
+                </label>
+                <p id="activation-result" role="status" class="text-sm text-rose-300"></p>
+                <button class="w-full rounded-xl bg-emerald-400 py-3 font-semibold text-slate-950" type="submit">Activar cuenta</button>
+            </form>
+            <a href="/admin/login" class="block mt-6 text-sm text-emerald-300">Volver a iniciar sesión</a>
+        </main>
+    </body>
+</html>
+<style>
+    .field { @apply mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-white focus:outline-none focus:border-emerald-400; }
+</style>
+<script>
+    const form = document.querySelector<HTMLFormElement>('#activate')!;
+    const message = document.querySelector<HTMLParagraphElement>('#activation-result')!;
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = form.querySelector('button')!;
+        button.disabled = true;
+        message.textContent = '';
+        try {
+            const response = await fetch('/api/auth/activate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(Object.fromEntries(new FormData(form))),
+            });
+            if (response.ok) {
+                window.location.assign('/admin/planning');
+                return;
+            }
+            const result = await response.json();
+            message.textContent = result.error || 'No se pudo activar la cuenta.';
+        } catch {
+            message.textContent = 'No se pudo conectar.';
+        } finally {
+            button.disabled = false;
+        }
+    });
+</script>

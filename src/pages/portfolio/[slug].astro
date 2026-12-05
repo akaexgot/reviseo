@@ -4,11 +4,16 @@ import Section from "../../components/ui/Section.astro";
 import WebPreview from "../../components/ui/WebPreview.astro";
 import Button from "../../components/ui/Button.astro";
 import Backgrounds from "../../components/Backgrounds.astro";
-import { getProjectBySlug, getProjects } from "../../lib/supabase";
+import { defaultProjects, getProjectBySlug, getProjects } from "../../lib/content";
 
 const { slug } = Astro.params;
 
-const project = await getProjectBySlug(slug as string);
+let project: any;
+try {
+    project = slug ? await getProjectBySlug(slug) : null;
+} catch {
+    project = defaultProjects.find(project => project.slug === slug);
+}
 
 if (!project) {
     return Astro.redirect("/portfolio");

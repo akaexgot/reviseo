@@ -1,6 +1,6 @@
 -- =============================================
 -- REVISEO CMS - DATABASE SCHEMA
--- Compatible con PostgreSQL / MySQL
+-- Esquema PostgreSQL
 -- =============================================
 
 -- Tabla de configuración global del sitio
@@ -263,8 +263,7 @@ INSERT INTO design_settings (id) VALUES (1);
 
 -- Estadísticas iniciales
 INSERT INTO site_stats (stat_key, stat_value, stat_label, display_order) VALUES
-('projects', '+50', 'Proyectos Entregados', 1),
-('satisfaction', '99%', 'Clientes Satisfechos', 2),
+('projects', '4', 'Proyectos en el portfolio', 1),
 ('monitoring', '24/7', 'Monitoreo de Sistemas', 3),
 ('countries', '3', 'Países', 4);
 

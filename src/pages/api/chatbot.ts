@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { createChatbotLead } from '../../lib/supabase';
+import { createChatbotLead } from '../../lib/content';
 
 export const prerender = false;
 

@@ -1,4 +1,5 @@
 ---
+import "../../styles/tailwind.css";
 export const prerender = false;
 
 // If already logged in, redirect handled by middleware
@@ -79,7 +80,7 @@ export const prerender = false;
                             required
                             autocomplete="email"
                             class="w-full px-4 py-3 bg-slate-900/50 border border-slate-600/50 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all"
-                            placeholder="admin@reviseo.com"
+                            placeholder="tu correo de acceso"
                         />
                     </div>
 
@@ -129,6 +130,7 @@ export const prerender = false;
                         </svg>
                     </button>
                 </form>
+                <a class="block text-center text-sm text-emerald-300 hover:text-emerald-200 mt-6" href="/admin/activate">Activar mi cuenta</a>
             </div>
 
             <!-- Back to site -->
@@ -177,7 +179,7 @@ export const prerender = false;
                     }
 
                     // Redirect to admin dashboard
-                    window.location.href = "/admin";
+                    window.location.href = "/admin/planning";
                 } catch (error) {
                     errorMessage.textContent = error.message;
                     errorMessage.classList.remove("hidden");

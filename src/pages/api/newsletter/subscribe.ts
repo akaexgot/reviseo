@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { subscribeToNewsletter } from '../../../lib/supabase';
+import { subscribeToNewsletter } from '../../../lib/content';
 import { sendNewsletterWelcome } from '../../../lib/resend';
 
 export const prerender = false;

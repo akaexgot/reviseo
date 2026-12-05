@@ -1,0 +1,11 @@
+.git
+.agents
+.env
+.env.*
+node_modules
+.astro
+dist
+Videos
+*.log
+*_log*.txt
+build_debug.log

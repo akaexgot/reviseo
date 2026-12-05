@@ -1,0 +1,38 @@
+[
+  {
+    "title": "LAESEPROD",
+    "slug": "laeseprod",
+    "category": "Web corporativa",
+    "description": "Portfolio de arte visual en Cádiz y Sevilla para mostrar su trabajo y facilitar el contacto.",
+    "project_url": "https://laeseprod.com",
+    "featured_image": "/portfolio/laeseprod.webp",
+    "technologies": ["Web corporativa", "Portfolio"]
+  },
+  {
+    "title": "SLC CUTS",
+    "slug": "slc-cuts",
+    "category": "Comercio electrónico",
+    "description": "Web para una barbería y peluquería de Chipiona, con servicios, galería y catálogo de productos.",
+    "project_url": "https://slccuts.es",
+    "featured_image": "/portfolio/slc-cuts.webp",
+    "technologies": ["E-commerce", "Catálogo", "Contenido"]
+  },
+  {
+    "title": "Uvegas",
+    "slug": "uvegas",
+    "category": "Web corporativa",
+    "description": "Web de mantenimiento de gas en Cádiz para presentar servicios y facilitar solicitudes de clientes.",
+    "project_url": "https://uvegas.es",
+    "featured_image": "/portfolio/uvegas.webp",
+    "technologies": ["Web corporativa", "Contacto"]
+  },
+  {
+    "title": "Video Marketing Sevilla",
+    "slug": "video-marketing-sevilla",
+    "category": "Portfolio audiovisual",
+    "description": "Escaparate de servicios de vídeo y contenido audiovisual, con un espacio para enseñar proyectos.",
+    "project_url": "https://videomarketingsevilla.com",
+    "featured_image": "/portfolio/video-marketing-sevilla.webp",
+    "technologies": ["Portfolio", "Vídeo", "Captación"]
+  }
+]

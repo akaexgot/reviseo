@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { createContact } from '../../../lib/supabase';
+import { createContact } from '../../../lib/content';
 import { sendContactNotification, sendContactConfirmation } from '../../../lib/resend';
 
 export const prerender = false;

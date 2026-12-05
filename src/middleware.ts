@@ -1,60 +1,65 @@
 import { defineMiddleware } from 'astro:middleware';
 import { getSession } from './lib/auth';
-import { getSiteSettings } from './lib/supabase';
+import { getSiteSettings } from './lib/content';
 
-// Routes that require authentication
-const PROTECTED_ROUTES = ['/admin'];
-// Routes that should NOT require authentication (login page, etc.)
-const PUBLIC_ADMIN_ROUTES = ['/admin/login'];
+const loginPaths = new Set(['/admin/login', '/admin/activate']);
+const privateAPIs = ['/api/content', '/api/design', '/api/settings', '/api/leads', '/api/media', '/api/upload', '/api/planning-keys'];
+const maintenanceExclusions = ['/maintenance', '/admin', '/api', '/demo-cbd', '/demo-chiringuito', '/demo-rincon'];
+const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-// Routes excluded from maintenance mode (always accessible)
-const MAINTENANCE_EXCLUDED = ['/maintenance', '/admin', '/api', '/favicon.svg', '/demo-cbd', '/demo-chiringuito', '/demo-rincon'];
+function under(pathname: string, prefix: string) {
+    return pathname === prefix || pathname.startsWith(prefix + '/');
+}
 
 export const onRequest = defineMiddleware(async (context, next) => {
-    const { pathname } = context.url;
+    const { request } = context;
+    const pathname = context.url.pathname.replace(/\/+$/, '') || '/';
+    const adminPage = under(pathname, '/admin');
+    const privateAPI = privateAPIs.some(prefix => under(pathname, prefix));
+    const planning = pathname === '/api/planning';
+    const bearer = planning && request.headers.has('authorization');
+    const authAPI = under(pathname, '/api/auth');
+    const privateResponse = adminPage || privateAPI || planning || authAPI;
 
-    // ===== MAINTENANCE MODE CHECK (from DB) =====
-    try {
-        const settings = await getSiteSettings();
-        const maintenanceMode = settings?.maintenance_mode === true;
+    if (!safeMethods.has(request.method) && privateResponse && !bearer) {
+        const origin = request.headers.get('origin');
+        const accepted = import.meta.env.PROD
+            ? [process.env.REVISEO_ORIGIN || 'https://reviseo.es', 'https://www.reviseo.es'] : [context.url.origin];
+        if (!origin || !accepted.includes(origin)) {
+            return Response.json({ error: 'Origen de la solicitud no permitido.' }, { status: 403 });
+        }
+    }
 
-        if (maintenanceMode) {
-            const isExcluded = MAINTENANCE_EXCLUDED.some(route => pathname.startsWith(route));
-            const hasBypass = context.cookies.get('maintenance_bypass')?.value === 'reviseo_access_2024';
-
-            if (!isExcluded && !hasBypass) {
-                return context.redirect('/maintenance');
+    if ((adminPage || privateAPI || planning) && !bearer) {
+        try {
+            const session = await getSession(context.cookies);
+            if (session) {
+                context.locals.user = session.user;
+                if (loginPaths.has(pathname)) return context.redirect('/admin/planning', 303);
+            } else if (privateAPI) {
+                return Response.json({ error: 'Acceso restringido.' }, { status: 401 });
+            } else if (adminPage && !loginPaths.has(pathname)) {
+                return context.redirect('/admin/login', 303);
             }
-        }
-    } catch (e) {
-        // If DB fails, don't block the site - just continue normally
-    }
-
-    // Check if route requires protection
-    const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
-    const isPublicAdminRoute = PUBLIC_ADMIN_ROUTES.includes(pathname);
-
-    if (isProtectedRoute && !isPublicAdminRoute) {
-        // Try to get session
-        const session = await getSession(context.cookies);
-
-        if (!session) {
-            // Redirect to login if not authenticated
-            return context.redirect('/admin/login');
-        }
-
-        // Add user to locals for use in pages
-        context.locals.user = session.user;
-        context.locals.session = session;
-    }
-
-    // If on login page and already authenticated, redirect to admin
-    if (isPublicAdminRoute) {
-        const session = await getSession(context.cookies);
-        if (session) {
-            return context.redirect('/admin');
+        } catch {
+            return new Response('El panel no está disponible temporalmente.', { status: 503 });
         }
     }
 
-    return next();
+    if (!maintenanceExclusions.some(path => under(pathname, path))) {
+        try {
+            const settings = await getSiteSettings();
+            if (settings?.maintenance_mode === true) return context.redirect('/maintenance');
+        } catch {
+            // Keep the public pages available when optional CMS settings cannot be read.
+        }
+    }
+
+    const response = await next();
+    if (privateResponse) {
+        response.headers.set('Cache-Control', 'no-store');
+        response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+        response.headers.set('Referrer-Policy', 'no-referrer');
+    }
+    return response;
 });

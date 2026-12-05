@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getDesignSettings, updateDesignSettings } from '../../../lib/supabase';
+import { getDesignSettings, updateDesignSettings } from '../../../lib/content';
 
 export const prerender = false;
 

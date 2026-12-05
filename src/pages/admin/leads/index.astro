@@ -1,7 +1,7 @@
 ---
 export const prerender = false;
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { getContacts } from "../../../lib/supabase";
+import { getContacts } from "../../../lib/content";
 
 const contacts = await getContacts();
 ---

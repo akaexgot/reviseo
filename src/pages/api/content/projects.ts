@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getProjects, createProject, updateProject, deleteProject } from '../../../lib/supabase';
+import { getProjects, createProject, updateProject, deleteProject } from '../../../lib/content';
 
 export const prerender = false;
 

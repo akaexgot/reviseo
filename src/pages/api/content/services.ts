@@ -4,7 +4,7 @@ import {
     createService,
     updateService,
     deleteService
-} from '../../../lib/supabase';
+} from '../../../lib/content';
 
 export const prerender = false;
 

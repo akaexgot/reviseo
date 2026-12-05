@@ -1,24 +1,11 @@
 import type { APIRoute } from 'astro';
-import { logout, clearAuthCookies } from '../../../lib/auth';
-
-export const prerender = false;
+import { logout } from '../../../lib/auth';
 
 export const POST: APIRoute = async ({ cookies, redirect }) => {
     try {
-        // Logout from Supabase
-        await logout();
-
-        // Clear cookies
-        clearAuthCookies(cookies);
-
-        // Redirect to login
-        return redirect('/admin/login');
-
+        await logout(cookies);
     } catch (error) {
-        console.error('Logout error:', error);
-
-        // Still clear cookies and redirect even if logout fails
-        clearAuthCookies(cookies);
-        return redirect('/admin/login');
+        console.error('Error al cerrar la sesión', error instanceof Error ? error.name : 'Error');
     }
+    return redirect('/admin/login', 303);
 };

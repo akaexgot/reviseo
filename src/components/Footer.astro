@@ -1,5 +1,5 @@
 ---
-import { getSiteSettings } from "../lib/supabase";
+import { getSiteSettings } from "../lib/content";
 
 const settings = await getSiteSettings();
 const socialLinkedin = settings?.social_linkedin || "#";

@@ -2,7 +2,7 @@
 export const prerender = false;
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import ImageUpload from '../../../components/admin/ImageUpload.astro';
-import { getProjects } from '../../../lib/supabase';
+import { getProjects } from '../../../lib/content';
 
 const projects = await getProjects(false);
 ---

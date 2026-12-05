@@ -1,7 +1,7 @@
 ---
 export const prerender = false;
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { getMedia } from "../../../lib/supabase";
+import { getMedia } from "../../../lib/content";
 
 const media = (await getMedia()) || [];
 ---

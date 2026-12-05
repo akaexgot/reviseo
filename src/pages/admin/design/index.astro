@@ -1,7 +1,7 @@
 ---
 export const prerender = false;
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { getDesignSettings } from "../../../lib/supabase";
+import { getDesignSettings } from "../../../lib/content";
 
 const design = await getDesignSettings();
 ---

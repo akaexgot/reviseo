@@ -2,7 +2,7 @@
 export const prerender = false;
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import ImageUpload from "../../../components/admin/ImageUpload.astro";
-import { getBlogPosts, getBlogCategories } from "../../../lib/supabase";
+import { getBlogPosts, getBlogCategories } from "../../../lib/content";
 
 const posts = (await getBlogPosts(false)) || [];
 const categories = (await getBlogCategories()) || [];

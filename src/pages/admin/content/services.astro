@@ -1,7 +1,7 @@
 ---
 export const prerender = false;
 import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { getServices } from "../../../lib/supabase";
+import { getServices } from "../../../lib/content";
 
 const services = await getServices(false); // Get all including inactive
 ---

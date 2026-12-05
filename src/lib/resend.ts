@@ -1,14 +1,14 @@
 import { Resend } from 'resend';
-import { getSiteSettings } from './supabase';
+import { getSiteSettings } from './content';
 
-const resendApiKey = import.meta.env.RESEND_API_KEY;
-const fromEmail = import.meta.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
+const resendApiKey = process.env.RESEND_API_KEY ?? import.meta.env.RESEND_API_KEY;
+const fromEmail = (process.env.RESEND_FROM_EMAIL ?? import.meta.env.RESEND_FROM_EMAIL) || 'onboarding@resend.dev';
 
 if (!resendApiKey) {
   console.warn('RESEND_API_KEY not configured. Email functionality will be disabled.');
 }
 
-export const resend = new Resend(resendApiKey || '');
+const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
 export interface EmailOptions {
   to: string | string[];
@@ -23,6 +23,8 @@ export interface EmailOptions {
  */
 export async function sendEmail(options: EmailOptions) {
   const { to, subject, html, text, replyTo } = options;
+
+  if (!resend) return { success: false, error: 'Env?o no configurado.' };
 
   try {
     const { data, error } = await resend.emails.send({
@@ -166,7 +168,7 @@ export async function sendContactConfirmation(contact: {
           Mientras tanto, puedes echar un vistazo a nuestros últimos proyectos:
         </p>
         <p style="text-align: center;">
-          <a href="https://reviseo.com/portfolio" class="cta">Ver Portfolio →</a>
+          <a href="https://reviseo.es/portfolio" class="cta">Ver Portfolio →</a>
         </p>
         <div class="footer">
           © 2024 Reviseo. Hacemos que tu web funcione.

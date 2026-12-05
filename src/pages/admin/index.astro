@@ -1,35 +1,11 @@
 ---
 export const prerender = false;
 import AdminLayout from "../../layouts/AdminLayout.astro";
-import { supabase } from "../../lib/supabase";
+import { getContacts, getDashboardStats } from "../../lib/content";
 
-// Get statistics
-const [
-    { count: servicesCount },
-    { count: projectsCount },
-    { count: blogPostsCount },
-    { count: contactsCount },
-    { count: subscribersCount },
-] = await Promise.all([
-    supabase.from("services").select("*", { count: "exact", head: true }),
-    supabase.from("projects").select("*", { count: "exact", head: true }),
-    supabase.from("blog_posts").select("*", { count: "exact", head: true }),
-    supabase
-        .from("contacts")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "new"),
-    supabase
-        .from("newsletter_subscribers")
-        .select("*", { count: "exact", head: true })
-        .eq("is_active", true),
-]);
-
-// Get recent contacts
-const { data: recentContacts } = await supabase
-    .from("contacts")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(5);
+const [counts, recentContacts] = await Promise.all([getDashboardStats(), getContacts(5)]);
+const { services: servicesCount, projects: projectsCount, posts: blogPostsCount,
+    contacts: contactsCount, subscribers: subscribersCount } = counts;
 
 const stats = [
     {

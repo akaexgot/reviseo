@@ -1,43 +1,33 @@
-# Astro Starter Kit: Minimal
+# Reviseo
+
+Web pública de Reviseo y espacio privado de planificación para Joaquín y Pablo. La aplicación usa Astro y una base privada PostgreSQL.
+
+## Desarrollo
+
+Instala Node.js 24 y proporciona `DATABASE_URL` para una base local de desarrollo vacía. Ejecuta las migraciones y arranca Astro.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm ci
+npm run db:migrate
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Para probar el servidor de producción en local, configura `REVISEO_ORIGIN` con tu origen local, por ejemplo `http://localhost:3000`, y ejecuta `npm run build` seguido de `npm run start`. Las migraciones son versionadas y se ejecutan también al arrancar.
 
-## 🚀 Project Structure
+## Producción
 
-Inside of your Astro project, you'll see the following folders and files:
+El proyecto `Reviseo` de Coolify aloja la aplicación y PostgreSQL en `production`. La aplicación se construye con el `Dockerfile` y escucha en el puerto interno 3000. El rol `reviseo_app` administra los objetos de la base `reviseo` sin permisos para crear bases o roles. `DATABASE_URL` se configura como secreto de ejecución.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+Para una instalación nueva, `DATABASE_BOOTSTRAP_URL` permite crear el rol inicial y concederle acceso a la base. Retira su valor después de confirmar el primer arranque. Usa `/api/health` para comprobar que la aplicación conecta con PostgreSQL.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+El panel está en `/admin/planning`. Las cuentas se activan desde `/admin/activate` usando códigos entregados por un canal privado. Una vez activadas, cada persona inicia sesión con su propia contraseña. Las claves de la API se crean y revocan desde el panel.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## API de planificación
 
-Any static assets, like images, can be placed in the `public/` directory.
+Usa `Authorization: Bearer <clave>`. `GET /api/planning` devuelve proyectos, tareas y responsables. `POST /api/planning` crea o actualiza un proyecto o una tarea con datos JSON.
 
-## 🧞 Commands
+- Proyecto. Envía `kind: "project"`, `name`, `summary` y `phase`. Fases disponibles: `idea`, `design`, `development`, `testing` y `published`.
+- Tarea. Envía `kind: "task"`, `project_id`, `title`, `description`, `assignee_id`, `due_date` en formato AAAA-MM-DD y `state`. Estados disponibles: `idea`, `pending`, `working`, `blocked` y `done`.
+- Edición. Incluye `id` y la `revision` devuelta para el registro. Si otra persona lo cambió, vuelve a leerlo tras la respuesta HTTP 409.
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Los códigos de arranque y las claves nunca deben incluirse en commits. En la instalación de Joaquín, `python scripts/copiar-codigo.py joaquin` o `python scripts/copiar-codigo.py pablo` copia al portapapeles el código guardado en su Administrador de credenciales de Windows.
