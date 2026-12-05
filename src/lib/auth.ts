@@ -3,6 +3,12 @@ import type { AstroCookies } from 'astro';
 import { db } from './db';
 
 const permitted = ['joaquinrivtir@gmail.com', 'jpablosanval@gmail.com'];
+
+export async function listAdminUsers() {
+    const sql = db();
+    return sql<{ name: string | null; email: string; is_active: boolean; activated: boolean; last_login: Date | null }[]>`select name, email, is_active, password_hash is not null as activated, last_login
+        from admin_users where lower(email) in ${sql(permitted)} order by name`;
+}
 const cookieName = 'reviseo_admin_session';
 const sessionSeconds = 7 * 24 * 60 * 60;
 const dummySalt = Buffer.alloc(16);

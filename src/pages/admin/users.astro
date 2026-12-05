@@ -1,0 +1,39 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { listAdminUsers } from '../../lib/auth';
+
+const users = await listAdminUsers();
+const format = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Madrid' });
+---
+<AdminLayout title="Usuarios" activeSection="users">
+    <section class="mx-auto max-w-5xl">
+        <h2 class="text-3xl font-semibold text-white mb-5">Cuentas del equipo</h2>
+        <div class="grid gap-3 sm:grid-cols-2">
+            {users.map(user => (
+                <article class="account">
+                    <div class="account-title">
+                        <div>
+                            <h3>{user.name || user.email}</h3>
+                            <p>{user.email}</p>
+                        </div>
+                        <span class:list={["status", { activated: user.activated && user.is_active }]}>
+                            {!user.is_active ? 'Desactivada' : user.activated ? 'Activa' : 'Pendiente de activar'}
+                        </span>
+                    </div>
+                    <p class="last-login">
+                        {user.last_login ? <>Último acceso <time datetime={user.last_login.toISOString()}>{format.format(user.last_login)}</time></> : 'Sin accesos registrados'}
+                    </p>
+                </article>
+            ))}
+        </div>
+    </section>
+</AdminLayout>
+<style>
+    .account { padding: 1.05rem; border: 1px solid var(--admin-line); border-radius: .75rem; background: var(--admin-panel); }
+    .account-title { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .55rem; }
+    h3 { font-weight: 650; color: white; }
+    .account p { overflow-wrap: anywhere; color: var(--admin-muted); font-size: .88rem; }
+    .status { padding: .2rem .55rem; border-radius: .7rem; background: #ffffff19; font-size: .78rem; }
+    .status.activated { background: #9acd3226; color: #d3eb9f; }
+    .last-login { padding-top: .75rem; margin-top: .7rem; border-top: 1px solid var(--admin-line); }
+</style>

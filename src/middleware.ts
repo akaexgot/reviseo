@@ -6,7 +6,6 @@ const loginPaths = new Set(['/admin/login', '/admin/activate']);
 const privateAPIs = ['/api/content', '/api/design', '/api/settings', '/api/leads', '/api/media', '/api/upload', '/api/planning-keys'];
 const maintenanceExclusions = ['/maintenance', '/admin', '/api', '/demo-cbd', '/demo-chiringuito', '/demo-rincon'];
 const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
-const portfolioPaths = new Set(['laeseprod', 'slc-cuts', 'uvegas', 'video-marketing-sevilla']);
 
 function under(pathname: string, prefix: string) {
     return pathname === prefix || pathname.startsWith(prefix + '/');
@@ -36,7 +35,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
             const session = await getSession(context.cookies);
             if (session) {
                 context.locals.user = session.user;
-                if (loginPaths.has(pathname)) return context.redirect('/admin/planning', 303);
+                if (loginPaths.has(pathname) || pathname === '/admin') return context.redirect('/admin/planning', 303);
             } else if (privateAPI) {
                 return Response.json({ error: 'Acceso restringido.' }, { status: 401 });
             } else if (adminPage && !loginPaths.has(pathname)) {
@@ -58,9 +57,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
     if (request.method === 'GET' || request.method === 'HEAD') {
         const casePath = /^\/portfolio\/([a-z0-9-]+)$/.exec(pathname);
-        if (casePath) return context.redirect(portfolioPaths.has(casePath[1]) ? '/?proyecto=' + casePath[1] + '#explora' : '/#proyectos', 302);
+        if (casePath) return context.redirect('/?proyecto=' + casePath[1] + '#explora', 302);
         if (pathname === '/portfolio' || /^\/demo-[a-z0-9-]+$/.test(pathname)) {
-            return context.redirect('/#proyectos', 302);
+            return context.redirect('/#explora', 302);
         }
         if (['/about', '/services', '/contact'].includes(pathname) || under(pathname, '/blog')) {
             return context.redirect('/#estudio', 302);

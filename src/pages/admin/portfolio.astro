@@ -1,0 +1,141 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getProjects } from '../../lib/content';
+
+const projects = await getProjects(false);
+const nextOrder = Math.min(9999, Math.max(0, ...projects.map(project => Number(project.display_order) || 0)) + 1);
+---
+
+<AdminLayout title="Portfolio" activeSection="portfolio">
+    <section class="mx-auto max-w-5xl">
+        <header class="flex flex-wrap justify-between items-end gap-3 mb-5">
+            <div>
+                <h2 class="text-3xl font-semibold text-white">Proyectos de la portada</h2>
+                <p class="mt-1 text-slate-400">Los proyectos publicados aparecen en el visor en el orden indicado.</p>
+            </div>
+            <button type="button" class="primary" data-project="">+ Añadir web</button>
+        </header>
+
+        <ul class="entries">
+            {projects.map(project => (
+                <li class="entry">
+                    <div class="min-w-0">
+                        <h3 class="font-semibold text-white">{project.title}</h3>
+                        <p class="break-words text-sm text-slate-400">{project.project_url || 'Sin dirección web'}</p>
+                    </div>
+                    <div class="entry-actions">
+                        <span class:list={["state", { published: project.is_active }]}>
+                            {project.is_active ? 'Publicada' : 'Oculta'}
+                        </span>
+                        <span class="text-sm text-slate-400">Orden {project.display_order ?? 0}</span>
+                        <button type="button" class="edit" data-project={JSON.stringify({
+                            id: project.id, title: project.title, category: project.category,
+                            project_url: project.project_url, display_order: project.display_order, is_active: project.is_active,
+                        })}>Editar</button>
+                    </div>
+                </li>
+            ))}
+        </ul>
+        {projects.length === 0 && <p class="text-slate-400">Aún no has añadido ninguna web.</p>}
+
+        <dialog class="editor" id="portfolio-editor" aria-labelledby="editor-title">
+            <div class="editor-heading">
+                <h3 id="editor-title">Añadir web</h3>
+                <button type="button" id="close-editor" aria-label="Cerrar ventana">×</button>
+            </div>
+            <form id="portfolio-form">
+                <input type="hidden" name="id" value="" />
+                <label>Nombre<input name="title" maxlength="120" required /></label>
+                <label>Categoría<input name="category" maxlength="80" placeholder="Web corporativa" /></label>
+                <label class="wide">Dirección web HTTPS<input name="project_url" type="url" maxlength="500" placeholder="https://ejemplo.es" required /></label>
+                <label>Orden<input name="display_order" type="number" min="0" max="9999" value={nextOrder} required /></label>
+                <label class="publish"><input type="checkbox" name="is_active" checked /> Publicar en portada</label>
+                <p class="wide feedback" role="status"></p>
+                <button type="submit" class="primary">Guardar web</button>
+            </form>
+        </dialog>
+    </section>
+</AdminLayout>
+
+<style>
+    .entries { display: grid; gap: .55rem; }
+    .entry { display: flex; justify-content: space-between; gap: .75rem; align-items: center; flex-wrap: wrap;
+        padding: .8rem 1rem; border: 1px solid var(--admin-line); border-radius: .75rem; background: var(--admin-panel); }
+    .entry-actions { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; }
+    .state { background: #ffffff19; border-radius: .55rem; font-size: .75rem; padding: .2rem .5rem; }
+    .state.published { color: #d3eb9f; background: #9acd3226; }
+    .edit { color: #cbe67d; font-size: .85rem; }
+    .primary { display: inline-flex; align-items: center; justify-content: center; background: var(--admin-accent); color: #173210;
+        border-radius: .55rem; padding: .55rem .85rem; font-size: .875rem; font-weight: 650; }
+    .primary:hover { background: #b6e04e; }
+    .primary:disabled { opacity: .65; }
+    .editor { box-sizing: border-box; margin: auto; width: min(94vw, 34rem); max-height: 90dvh; overflow-y: auto;
+        padding: 1.35rem; border: 1px solid var(--admin-line); border-radius: .9rem; color: var(--admin-text); background: var(--admin-base); }
+    .editor::backdrop { background: #071d1de8; }
+    .editor-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .85rem; }
+    .editor-heading h3 { font-size: 1.2rem; font-weight: 650; color: #fff; }
+    .editor-heading button { padding: .2rem .4rem; font-size: 1.5rem; line-height: 1; }
+    form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+    label { color: var(--admin-muted); font-size: .8rem; }
+    input:not([type="checkbox"], [type="hidden"]) { display: block; width: 100%; padding: .45rem .55rem; margin-top: .25rem;
+        border: 1px solid var(--admin-line); border-radius: .45rem; color: #fff; background: var(--admin-input); }
+    .publish { display: flex; align-items: center; align-self: end; gap: .4rem; min-height: 2rem; }
+    input[type="checkbox"] { accent-color: var(--admin-accent); }
+    .wide { grid-column: 1 / -1; }
+    .feedback { font-size: .85rem; color: #fecaca; }
+    .feedback:empty { display: none; }
+    @media (max-width: 470px) { form { grid-template-columns: 1fr; } }
+</style>
+<script>
+    const dialog = document.querySelector<HTMLDialogElement>('#portfolio-editor');
+    const form = document.querySelector<HTMLFormElement>('#portfolio-form');
+    const heading = document.querySelector<HTMLElement>('#editor-title');
+    const feedback = document.querySelector<HTMLElement>('.feedback');
+    const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    if (dialog && form && heading && feedback && submit) {
+        document.querySelectorAll<HTMLButtonElement>('button[data-project]').forEach(button => {
+            button.addEventListener('click', () => {
+                form.reset();
+                feedback.textContent = '';
+                const project = button.dataset.project ? JSON.parse(button.dataset.project) : null;
+                if (project) {
+                    for (const [name, value] of Object.entries(project)) {
+                        const field = form.elements.namedItem(name);
+                        if (!(field instanceof HTMLInputElement)) continue;
+                        if (field.type === 'checkbox') field.checked = value === true;
+                        else field.value = value == null ? '' : String(value);
+                    }
+                }
+                heading.textContent = project ? 'Editar web' : 'Añadir web';
+                dialog.showModal();
+            });
+        });
+        document.querySelector('#close-editor')?.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            submit.disabled = true;
+            feedback.textContent = '';
+            const data = Object.fromEntries(new FormData(form));
+            try {
+                const response = await fetch('/api/content/portfolio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...data, is_active: data.is_active === 'on' }),
+                });
+                if (response.ok) {
+                    window.location.reload();
+                    return;
+                }
+                const result = await response.json();
+                feedback.textContent = result.error || 'No se pudo guardar.';
+            } catch {
+                feedback.textContent = 'No se pudo conectar.';
+            } finally {
+                submit.disabled = false;
+            }
+        });
+    }
+</script>
