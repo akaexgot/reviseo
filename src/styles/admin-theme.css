@@ -1,0 +1,28 @@
+.admin-theme {
+    --admin-base: #1e4d4d;
+    --admin-panel: #244f4e;
+    --admin-input: #143837;
+    --admin-line: #ffffff29;
+    --admin-text: #e4efed;
+    --admin-muted: #bdd9d5;
+    --admin-accent: #9acd32;
+    color: var(--admin-text);
+    background: radial-gradient(ellipse at 86% 0%, #2a6b6b 0, transparent 56%), var(--admin-base);
+    font-family: Inter, sans-serif;
+    min-height: 100vh;
+}
+
+.admin-theme :is(.bg-slate-950, .bg-slate-900, .bg-slate-900\/50) { background-color: var(--admin-input); }
+.admin-theme :is(.bg-slate-800, .bg-slate-800\/30, .bg-slate-800\/50, .bg-slate-800\/80, .bg-slate-700, .bg-slate-700\/50) { background-color: var(--admin-panel); }
+.admin-theme :is(.border-slate-700, .border-slate-700\/50, .border-slate-700\/70, .border-slate-800) { border-color: var(--admin-line); }
+.admin-theme :is(.text-slate-400, .text-slate-500, .text-slate-600) { color: var(--admin-muted); }
+.admin-theme :is(.text-emerald-300, .text-emerald-400, .text-emerald-500, .text-teal-400) { color: var(--admin-accent); }
+.admin-theme :is(.bg-emerald-400, .bg-emerald-500, .bg-emerald-600) { background-color: var(--admin-accent); color: #173210; }
+.admin-theme :is(.hover\:bg-emerald-300:hover, .hover\:bg-emerald-500:hover, .hover\:bg-emerald-600:hover) { background-color: #b6e04e; color: #173210; }
+.admin-theme .bg-emerald-500\/10, .admin-theme .bg-emerald-500\/20 { background-color: #9acd3224; }
+.admin-theme a { text-decoration: none; }
+.admin-theme a:focus-visible, .admin-theme button:focus-visible, .admin-theme input:focus-visible,
+.admin-theme select:focus-visible, .admin-theme textarea:focus-visible, .admin-theme summary:focus-visible {
+    outline: 2px solid #b6e04e;
+    outline-offset: 3px;
+}

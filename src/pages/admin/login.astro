@@ -1,5 +1,7 @@
 ---
 import "../../styles/tailwind.css";
+import "../../styles/admin-theme.css";
+import "@fontsource/inter";
 export const prerender = false;
 
 // If already logged in, redirect handled by middleware
@@ -14,7 +16,6 @@ export const prerender = false;
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <title>Login | Admin - Reviseo</title>
         <style>
-            @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
 
             * {
                 box-sizing: border-box;
@@ -26,9 +27,9 @@ export const prerender = false;
                 font-family: "Inter", sans-serif;
                 background: linear-gradient(
                     135deg,
-                    #0f172a 0%,
-                    #1e293b 50%,
-                    #0f172a 100%
+                    #1e4d4d 0%,
+                    #2a6b6b 50%,
+                    #1e4d4d 100%
                 );
                 min-height: 100vh;
                 display: flex;
@@ -38,7 +39,7 @@ export const prerender = false;
             }
         </style>
     </head>
-    <body>
+    <body class="admin-theme">
         <div class="w-full max-w-md">
             <!-- Logo -->
             <div class="text-center mb-8">

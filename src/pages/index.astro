@@ -3,6 +3,7 @@ import "../styles/tailwind.css";
 import "@fontsource/inter";
 import portfolio from "../../database/portfolio.json";
 
+const selected = portfolio.find(project => project.slug === Astro.url.searchParams.get("proyecto")) ?? portfolio[0];
 Astro.response.headers.set(
     "Content-Security-Policy",
     "frame-src https://laeseprod.com https://www.laeseprod.com https://slccuts.es https://www.slccuts.es https://uvegas.es https://www.uvegas.es https://videomarketingsevilla.com https://www.videomarketingsevilla.com; frame-ancestors 'none'; base-uri 'self'",
@@ -33,17 +34,38 @@ Astro.response.headers.set(
                 <ul class="projects">
                     {portfolio.map(project => (
                         <li id={project.slug}>
-                            <a class="project" href={project.project_url} target="_blank" rel="noopener noreferrer"
-                                data-preview data-name={project.title}>
+                            <a class="project" href={"/?proyecto=" + project.slug + "#explora"}
+                                data-preview={project.slug}>
                                 <span>
                                     <span class="project-type">{project.category}</span>
                                     <strong>{project.title}</strong>
                                 </span>
-                                <span class="arrow" aria-hidden="true">↗</span>
+                                <span class="arrow" aria-hidden="true">↓</span>
                             </a>
                         </li>
                     ))}
                 </ul>
+            </section>
+
+            <section id="explora" class="explore" aria-labelledby="preview-title">
+                <h2 id="preview-title">Explora nuestros proyectos en tiempo real</h2>
+                <div class="preview">
+                    <div class="preview-bar">
+                        <form method="get" action="/#explora" class="preview-controls">
+                            <label for="project-selector">Proyecto</label>
+                            <select id="project-selector" name="proyecto">
+                                {portfolio.map(project => (
+                                    <option value={project.slug} data-url={project.project_url}
+                                        selected={project.slug === selected.slug}>{project.title}</option>
+                                ))}
+                            </select>
+                            <noscript><button type="submit">Ver proyecto</button></noscript>
+                        </form>
+                        <a id="open-project" href={selected.project_url} target="_blank" rel="noopener noreferrer">Abrir web ↗</a>
+                    </div>
+                    <iframe id="preview-frame" src={selected.project_url} title={"Vista navegable de " + selected.title}
+                        sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" loading="lazy" credentialless></iframe>
+                </div>
             </section>
 
             <footer>
@@ -51,31 +73,21 @@ Astro.response.headers.set(
                 <a href="/admin/login">Área privada</a>
             </footer>
         </main>
-
-        <dialog id="project-preview" aria-labelledby="preview-title">
-            <div class="preview-bar">
-                <h2 id="preview-title"></h2>
-                <div class="preview-actions">
-                    <a id="open-project" target="_blank" rel="noopener noreferrer">Abrir web ↗</a>
-                    <button id="close-preview" aria-label="Cerrar vista previa" type="button">×</button>
-                </div>
-            </div>
-            <iframe id="preview-frame" title="Vista navegable del proyecto" sandbox="allow-scripts allow-same-origin"
-                referrerpolicy="no-referrer" credentialless></iframe>
-        </dialog>
     </body>
 </html>
 
 <style>
     .portfolio-body {
         min-height: 100vh;
+        margin: 0;
         color: #fff;
         background: radial-gradient(ellipse at 86% 0%, #2a6b6b 0, transparent 56%), #1e4d4d;
         font-family: Inter, sans-serif;
         -webkit-font-smoothing: antialiased;
     }
-    .shell { max-width: 77rem; margin-inline: auto; padding: 2.8rem clamp(1.25rem, 5vw, 4rem) 1.5rem; }
-    .wordmark { display: inline-block; font-size: 2.05rem; font-weight: 900; letter-spacing: -.075em; }
+    .portfolio-body :where(a, a:visited) { color: inherit; text-decoration: none; }
+    .shell { box-sizing: border-box; max-width: 77rem; margin-inline: auto; padding: 2.8rem clamp(1.25rem, 5vw, 4rem) 1.5rem; }
+    .wordmark { display: inline-block; color: #fff; font-size: 2.05rem; font-weight: 900; letter-spacing: -.075em; }
     .wordmark span, h1 span { color: #9acd32; }
     .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 22rem); align-items: end; gap: 2rem; margin-top: clamp(2.6rem, 7vw, 5rem); }
     h1 { margin: 0; font-size: clamp(3rem, 7.3vw, 6.2rem); font-weight: 800; line-height: .96; letter-spacing: -.075em; }
@@ -83,52 +95,59 @@ Astro.response.headers.set(
     .intro p strong { color: #fff; font-weight: 650; }
     .work { margin-top: clamp(3rem, 6.5vw, 5rem); }
     .work h2 { font-size: 1.03rem; font-weight: 650; margin-bottom: .9rem; }
-    .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; list-style: none; padding: 0; }
+    .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; list-style: none; margin: 0; padding: 0; }
     .project { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 5.8rem;
         border: 1px solid #fff3; border-radius: .9rem; padding: .85rem 1.15rem; background: #245656; transition: background .2s, border-color .2s; }
     .project:hover { background: #2a6b6b; border-color: #9acd32; }
     .project-type { display: block; font-size: .73rem; color: #c2dddd; margin-bottom: .2rem; }
-    .project strong { font-size: clamp(1.05rem, 2.15vw, 1.55rem); font-weight: 650; letter-spacing: -.03em; }
+    .project strong { color: #fff; font-size: clamp(1.05rem, 2.15vw, 1.55rem); font-weight: 650; letter-spacing: -.03em; }
     .arrow { color: #b6e04e; font-size: 1.35rem; }
     footer { display: flex; justify-content: space-between; margin-top: 2rem; color: #c2dddd; font-size: .8rem; }
     footer a:hover { color: #fff; }
     a:focus-visible, button:focus-visible { outline: 2px solid #b6e04e; outline-offset: 4px; }
-    dialog { margin: auto; padding: 0; border: 1px solid #fff3; border-radius: 1rem; background: #1e4d4d; color: #fff;
-        width: min(94vw, 76rem); max-width: 94vw; max-height: 94dvh; overflow: hidden; }
-    dialog::backdrop { background: #071d1de8; }
-    .preview-bar, .preview-actions { display: flex; align-items: center; gap: .85rem; }
-    .preview-bar { justify-content: space-between; padding: .55rem 1rem; min-height: 3.2rem; }
-    .preview-bar h2 { font-size: .95rem; font-weight: 650; }
-    .preview-actions a { white-space: nowrap; color: #c5ec68; font-size: .78rem; }
-    .preview-actions button { padding: .05rem .45rem; color: #fff; font-size: 1.6rem; line-height: 1; }
-    iframe { display: block; width: 100%; height: min(80dvh, 58rem); border: 0; background: #fff; }
+    .explore { margin-top: clamp(2.4rem, 5vw, 4rem); scroll-margin-top: 1rem; }
+    .explore h2 { margin: 0 0 .85rem; font-weight: 650; font-size: clamp(1.05rem, 2.4vw, 1.45rem); }
+    .preview { border: 1px solid #fff3; border-radius: .9rem; background: #245656; overflow: hidden; }
+    .preview-bar, .preview-controls { display: flex; align-items: center; gap: .65rem; }
+    .preview-bar { justify-content: space-between; padding: .65rem .85rem; flex-wrap: wrap; }
+    .preview-controls { flex-wrap: wrap; margin: 0; }
+    .preview-controls label { color: #d3e6e5; font-size: .75rem; }
+    .preview-controls select { max-width: 100%; border: 1px solid #fff4; border-radius: .4rem; padding: .35rem .5rem;
+        color: #fff; background: #1e4d4d; font: inherit; font-size: .8rem; }
+    .preview-bar a { white-space: nowrap; color: #c5ec68; font-size: .8rem; }
+    iframe { display: block; width: 100%; height: clamp(28rem, 75dvh, 54rem); border: 0; background: #fff; }
     @media (max-width: 740px) { .intro-grid { grid-template-columns: 1fr; gap: 1.2rem; } }
     @media (max-width: 500px) { .projects { grid-template-columns: 1fr; } .shell { padding-top: 1.6rem; } }
     @media (prefers-reduced-motion: reduce) { .project { transition: none; } }
 </style>
 
 <script>
-    const dialog = document.querySelector<HTMLDialogElement>('#project-preview');
+    const section = document.querySelector<HTMLElement>('#explora');
+    const selector = document.querySelector<HTMLSelectElement>('#project-selector');
     const frame = document.querySelector<HTMLIFrameElement>('#preview-frame');
-    const heading = document.querySelector<HTMLHeadingElement>('#preview-title');
     const external = document.querySelector<HTMLAnchorElement>('#open-project');
-    const close = document.querySelector<HTMLButtonElement>('#close-preview');
 
-    if (dialog && frame && heading && external && close && typeof dialog.showModal === 'function') {
+    if (section && selector && frame && external) {
+        const showProject = () => {
+            const option = selector.selectedOptions[0];
+            const url = option?.dataset.url;
+            if (!url) return;
+            if (frame.src !== new URL(url).href) frame.src = url;
+            frame.title = 'Vista navegable de ' + option.text;
+            external.href = url;
+        };
+        selector.addEventListener('change', showProject);
+        selector.form?.addEventListener('submit', event => { event.preventDefault(); showProject(); });
         document.querySelectorAll<HTMLAnchorElement>('a[data-preview]').forEach(project => {
             project.addEventListener('click', event => {
                 if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+                const slug = project.dataset.preview;
+                if (!slug) return;
                 event.preventDefault();
-                const name = project.dataset.name || 'Proyecto';
-                heading.textContent = name;
-                external.href = project.href;
-                frame.title = 'Vista navegable de ' + name;
-                frame.src = project.href;
-                dialog.showModal();
+                selector.value = slug;
+                showProject();
+                section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
             });
         });
-        close.addEventListener('click', () => dialog.close());
-        dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-        dialog.addEventListener('close', () => { frame.removeAttribute('src'); });
     }
 </script>

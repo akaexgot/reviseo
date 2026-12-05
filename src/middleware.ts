@@ -58,7 +58,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
     if (request.method === 'GET' || request.method === 'HEAD') {
         const casePath = /^\/portfolio\/([a-z0-9-]+)$/.exec(pathname);
-        if (casePath) return context.redirect(portfolioPaths.has(casePath[1]) ? '/#' + casePath[1] : '/#proyectos', 302);
+        if (casePath) return context.redirect(portfolioPaths.has(casePath[1]) ? '/?proyecto=' + casePath[1] + '#explora' : '/#proyectos', 302);
         if (pathname === '/portfolio' || /^\/demo-[a-z0-9-]+$/.test(pathname)) {
             return context.redirect('/#proyectos', 302);
         }

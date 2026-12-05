@@ -1,0 +1,38 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+const accesses = [
+    { name: 'Coolify', url: 'https://panel.reviseo.es', description: 'Proyectos, servicios y despliegues.' },
+    { name: 'n8n', url: 'https://n8n.reviseo.es', description: 'Automatizaciones de LeadEngine.' },
+];
+if (process.env.REVISEO_MONITOR_URL === 'https://bd.reviseo.es') {
+    accesses.push({ name: 'Monitor de bases', url: 'https://bd.reviseo.es', description: 'Estado y rendimiento de PostgreSQL.' });
+}
+if (process.env.REVISEO_VAULT_URL === 'https://vault.reviseo.es') {
+    accesses.push({ name: 'Vaultwarden', url: 'https://vault.reviseo.es', description: 'Gestor de credenciales de Reviseo.' });
+}
+---
+<AdminLayout title="Accesos" activeSection="accesses">
+    <section class="mx-auto max-w-5xl">
+        <h2 class="text-3xl font-semibold text-white mb-5">Herramientas de Reviseo</h2>
+        <div class="grid gap-3 sm:grid-cols-2">
+            {accesses.map(access => (
+                <a class="access" href={access.url} target="_blank" rel="noopener noreferrer">
+                    <div>
+                        <strong>{access.name}</strong>
+                        <p>{access.description}</p>
+                        <small>{new URL(access.url).hostname}</small>
+                    </div>
+                    <span aria-hidden="true">↗</span>
+                </a>
+            ))}
+        </div>
+    </section>
+</AdminLayout>
+<style>
+    .access { display: flex; justify-content: space-between; gap: .75rem; padding: 1.05rem;
+        border: 1px solid var(--admin-line); border-radius: .75rem; background: var(--admin-panel); color: white; }
+    .access:hover { border-color: var(--admin-accent); }
+    .access p, .access small { color: var(--admin-muted); margin-top: .2rem; }
+    .access span { color: var(--admin-accent); font-size: 1.2rem; }
+</style>

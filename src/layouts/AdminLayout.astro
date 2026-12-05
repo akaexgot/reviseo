@@ -1,5 +1,7 @@
 ---
 import "../styles/tailwind.css";
+import "../styles/admin-theme.css";
+import "@fontsource/inter";
 import Sidebar from "../components/admin/Sidebar.astro";
 
 interface Props {
@@ -20,7 +22,6 @@ const user = Astro.locals.user;
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <title>{title} | Admin - Reviseo</title>
         <style is:global>
-            @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
 
             * {
                 box-sizing: border-box;
@@ -30,7 +31,7 @@ const user = Astro.locals.user;
 
             body {
                 font-family: "Inter", sans-serif;
-                background: #0f172a;
+                background: #1e4d4d;
                 color: #e2e8f0;
                 min-height: 100vh;
             }
@@ -41,14 +42,14 @@ const user = Astro.locals.user;
                 height: 6px;
             }
             ::-webkit-scrollbar-track {
-                background: #1e293b;
+                background: #173c3b;
             }
             ::-webkit-scrollbar-thumb {
-                background: #475569;
+                background: #467775;
                 border-radius: 3px;
             }
             ::-webkit-scrollbar-thumb:hover {
-                background: #64748b;
+                background: #5b928f;
             }
 
             /* Form styles */
@@ -64,7 +65,7 @@ const user = Astro.locals.user;
             }
         </style>
     </head>
-    <body class="min-h-screen md:flex">
+    <body class="admin-theme min-h-screen md:flex">
         <Sidebar activeSection={activeSection} />
 
         <div class="flex-1 min-w-0 md:ml-64">
