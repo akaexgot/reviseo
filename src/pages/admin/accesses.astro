@@ -16,7 +16,8 @@ const projects = await Promise.all((await getProjects(false)).flatMap(project =>
 
 const accesses = [
     { name: 'Coolify', url: 'https://panel.reviseo.es', description: 'Proyectos, servicios y despliegues.' },
-    { name: 'n8n', url: 'https://n8n.reviseo.es', description: 'Automatizaciones de LeadEngine.' },
+    { name: 'Morpheus', url: 'https://morpheus.reviseo.es', description: 'CRM interno de captación de Reviseo.' },
+    { name: 'n8n', url: 'https://n8n.reviseo.es', description: 'Automatizaciones de Morpheus.' },
 ];
 if (process.env.REVISEO_MONITOR_URL === 'https://bd.reviseo.es') {
     accesses.push({ name: 'Monitor de bases', url: 'https://bd.reviseo.es', description: 'Estado y rendimiento de PostgreSQL.' });
