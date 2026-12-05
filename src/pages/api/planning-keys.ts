@@ -1,10 +1,12 @@
 import type { APIRoute } from 'astro';
 import { createPlanningKey, PlanningError, revokePlanningKey } from '../../lib/planning';
+import { canManageTeam } from '../../lib/roles';
 
 export const POST: APIRoute = async ({ request, locals }) => {
     const respond = (data: unknown, status = 200) =>
         Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
     if (!locals.user) return respond({ error: 'Acceso restringido.' }, 401);
+    if (!canManageTeam(locals.user.role)) return respond({ error: 'Tu rol no puede gestionar claves.' }, 403);
     try {
         const body = await request.json();
         if (body?.action === 'create') return respond({ token: await createPlanningKey(body.label) }, 201);

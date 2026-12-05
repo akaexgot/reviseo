@@ -1,9 +1,10 @@
 import { defineMiddleware } from 'astro:middleware';
 import { getSession } from './lib/auth';
 import { getSiteSettings } from './lib/content';
+import { canEditWork, canManageTeam, type Role } from './lib/roles';
 
 const loginPaths = new Set(['/admin/login', '/admin/activate']);
-const privateAPIs = ['/api/content', '/api/design', '/api/settings', '/api/leads', '/api/media', '/api/upload', '/api/planning-keys'];
+const privateAPIs = ['/api/content', '/api/design', '/api/settings', '/api/leads', '/api/media', '/api/upload', '/api/planning-keys', '/api/admin-users'];
 const maintenanceExclusions = ['/maintenance', '/admin', '/api', '/demo-cbd', '/demo-chiringuito', '/demo-rincon'];
 const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -11,9 +12,21 @@ function under(pathname: string, prefix: string) {
     return pathname === prefix || pathname.startsWith(prefix + '/');
 }
 
+function permits(pathname: string, method: string, role: Role) {
+    if (loginPaths.has(pathname) || ['/admin', '/admin/accesses', '/admin/planning'].includes(pathname)) return true;
+    if (pathname === '/api/planning') return safeMethods.has(method) || canEditWork(role);
+    if (pathname === '/admin/portfolio' || pathname === '/api/content/portfolio') return canEditWork(role);
+    return canManageTeam(role);
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
     const { request } = context;
-    const pathname = context.url.pathname.replace(/\/+$/, '') || '/';
+    let pathname;
+    try {
+        pathname = decodeURIComponent(context.url.pathname).replace(/\/+/g, '/').replace(/\/+$/, '') || '/';
+    } catch {
+        return new Response('Dirección inválida.', { status: 400 });
+    }
     const adminPage = under(pathname, '/admin');
     const privateAPI = privateAPIs.some(prefix => under(pathname, prefix));
     const planning = pathname === '/api/planning';
@@ -34,7 +47,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
         try {
             const session = await getSession(context.cookies);
             if (session) {
+                if (!permits(pathname, request.method, session.user.role)) {
+                    const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
+                    const error = 'Tu rol no tiene acceso a esta sección.';
+                    return adminPage
+                        ? new Response(error, { status: 403, headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' } })
+                        : Response.json({ error }, { status: 403, headers });
+                }
                 context.locals.user = session.user;
+                context.locals.authSession = session;
                 if (loginPaths.has(pathname) || pathname === '/admin') return context.redirect('/admin/planning', 303);
             } else if (privateAPI) {
                 return Response.json({ error: 'Acceso restringido.' }, { status: 401 });

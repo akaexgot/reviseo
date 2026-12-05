@@ -1,39 +1,237 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
-import { listAdminUsers } from '../../lib/auth';
+import { canManageAccount, roles } from '../../lib/roles';
+import { listTeam } from '../../lib/team';
 
-const users = await listAdminUsers();
+const actor = Astro.locals.user!;
+const { users, events } = await listTeam();
+const assignable = Object.entries(roles).filter(([role]) => role !== 'owner' && (role !== 'admin' || actor.role === 'owner'));
 const format = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Madrid' });
 ---
 <AdminLayout title="Usuarios" activeSection="users">
     <section class="mx-auto max-w-5xl">
-        <h2 class="text-3xl font-semibold text-white mb-5">Cuentas del equipo</h2>
-        <div class="grid gap-3 sm:grid-cols-2">
-            {users.map(user => (
-                <article class="account">
-                    <div class="account-title">
-                        <div>
-                            <h3>{user.name || user.email}</h3>
-                            <p>{user.email}</p>
+        <header class="flex flex-wrap items-end justify-between gap-4 mb-5">
+            <div>
+                <h2 class="text-3xl font-semibold text-white">Cuentas del equipo</h2>
+                <p class="mt-1 text-slate-400">Gestiona las invitaciones, los roles y el acceso al panel.</p>
+            </div>
+            <button type="button" class="primary" data-account="">+ Invitar usuario</button>
+        </header>
+        <ul class="grid gap-3 lg:grid-cols-2">
+            {users.map(user => {
+                const activeInvitation = user.activation_expires_at && user.activation_expires_at.getTime() > Date.now();
+                const status = !user.is_active ? 'Deshabilitada' : user.activated ? 'Activa' :
+                    activeInvitation ? 'Pendiente de activar' : 'Pendiente de código';
+                return (
+                    <li class="account">
+                        <div class="account-title">
+                            <div>
+                                <h3>{user.name || user.email}</h3>
+                                <p>{user.email}</p>
+                            </div>
+                            <span class:list={['status', { activated: user.activated && user.is_active }]}>{status}</span>
                         </div>
-                        <span class:list={["status", { activated: user.activated && user.is_active }]}>
-                            {!user.is_active ? 'Desactivada' : user.activated ? 'Activa' : 'Pendiente de activar'}
-                        </span>
-                    </div>
-                    <p class="last-login">
-                        {user.last_login ? <>Último acceso <time datetime={user.last_login.toISOString()}>{format.format(user.last_login)}</time></> : 'Sin accesos registrados'}
-                    </p>
-                </article>
-            ))}
-        </div>
+                        <p class="mt-3"><strong>{roles[user.role].name}</strong> · {roles[user.role].description}</p>
+                        <div class="account-footer">
+                            <p>{user.last_login ? <>Último acceso <time datetime={user.last_login.toISOString()}>{format.format(user.last_login)}</time></> : 'Sin accesos registrados'}</p>
+                            {user.id !== actor.id && canManageAccount(actor.role, user.role) &&
+                                <button class="secondary" type="button" data-account={JSON.stringify({
+                                    id: user.id, revision: user.revision, role: user.role, name: user.name || user.email,
+                                    email: user.email, active: user.is_active, activated: user.activated,
+                                })}>Gestionar<span class="sr-only"> a {user.name || user.email}</span></button>}
+                        </div>
+                    </li>
+                );
+            })}
+        </ul>
+
+        {events.length > 0 && <details class="account mt-5">
+            <summary class="font-semibold text-white cursor-pointer">Actividad reciente</summary>
+            <ul class="mt-3 divide-y divide-slate-700">
+                {events.map(event => <li class="py-2">
+                    <p><strong>{event.description}</strong> · {event.email}</p>
+                    <p>{event.actor} · <time datetime={event.created_at.toISOString()}>{format.format(event.created_at)}</time></p>
+                </li>)}
+            </ul>
+        </details>}
+
+        <dialog id="user-editor" class="editor" aria-labelledby="user-editor-title">
+            <div class="account-title">
+                <h3 id="user-editor-title">Invitar usuario</h3>
+                <button type="button" class="secondary" data-close aria-label="Cerrar ventana">×</button>
+            </div>
+            <form id="user-form" class="space-y-4 mt-4">
+                <label>Nombre<input name="name" maxlength="200" required /></label>
+                <label data-email>Correo<input name="email" type="email" maxlength="255" required /></label>
+                <p data-current-email hidden></p>
+                <div class="role-field">
+                    <label for="account-role">Rol</label>
+                    <select id="account-role" name="role" required aria-describedby="role-description">
+                        {assignable.map(([value, role]) => <option value={value} data-description={role.description} selected={value === 'editor'}>{role.name}</option>)}
+                    </select>
+                    <p id="role-description" class="text-sm text-slate-400"></p>
+                </div>
+                <label data-state hidden class="checkbox"><input type="checkbox" name="active" checked /> Cuenta habilitada</label>
+                <p class="text-sm text-slate-400" data-promotion hidden>El nuevo administrador elegirá otra contraseña con el código que se genere.</p>
+                <button type="submit" class="primary" data-save>Generar invitación</button>
+            </form>
+            <div data-account-actions class="mt-4 flex flex-wrap gap-2" hidden>
+                <button type="button" class="secondary" data-issue></button>
+                <button type="button" class="secondary" data-revoke>Cerrar sesiones</button>
+            </div>
+            <div data-invitation hidden class="mt-4 space-y-3">
+                <p>Comparte este código de un solo uso con <strong data-recipient></strong> para que elija su contraseña. Caduca en 48 horas y se muestra una sola vez.</p>
+                <label>Código<input data-code readonly /></label>
+                <p class="text-sm">Página de activación <a class="text-emerald-300" href="/admin/activate" target="_blank" rel="noopener noreferrer">reviseo.es/admin/activate</a></p>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" class="primary" data-copy>Copiar código</button>
+                    <button type="button" class="secondary" data-finish>Listo</button>
+                </div>
+            </div>
+            <p data-feedback class="text-sm mt-3" role="status"></p>
+        </dialog>
     </section>
 </AdminLayout>
+
 <style>
-    .account { padding: 1.05rem; border: 1px solid var(--admin-line); border-radius: .75rem; background: var(--admin-panel); }
-    .account-title { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .55rem; }
-    h3 { font-weight: 650; color: white; }
-    .account p { overflow-wrap: anywhere; color: var(--admin-muted); font-size: .88rem; }
+    .account, .editor { padding: 1.05rem; border: 1px solid var(--admin-line); border-radius: .75rem; background: var(--admin-panel); }
+    .account-title, .account-footer { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .55rem; }
+    .account-footer { align-items: center; padding-top: .75rem; margin-top: .7rem; border-top: 1px solid var(--admin-line); }
+    h3, strong, summary { font-weight: 650; color: white; }
+    .account p, [data-invitation] p, [data-current-email] { overflow-wrap: anywhere; color: var(--admin-muted); font-size: .88rem; }
     .status { padding: .2rem .55rem; border-radius: .7rem; background: #ffffff19; font-size: .78rem; }
     .status.activated { background: #9acd3226; color: #d3eb9f; }
-    .last-login { padding-top: .75rem; margin-top: .7rem; border-top: 1px solid var(--admin-line); }
+    .primary, .secondary { border-radius: .5rem; padding: .52rem .7rem; font-size: .85rem; font-weight: 600; }
+    .primary { color: #173210; background: var(--admin-accent); }
+    .primary:hover { background: #b6e04e; }
+    .secondary { color: var(--admin-text); border: 1px solid var(--admin-line); }
+    .secondary:hover { border-color: var(--admin-accent); }
+    button:disabled { opacity: .6; cursor: wait; }
+    .editor { width: min(94vw, 32rem); margin: auto; color: var(--admin-text); max-height: 90dvh; }
+    .editor::backdrop { background: #061c1cd6; backdrop-filter: blur(3px); }
+    label, .role-field { display: grid; gap: .3rem; font-size: .9rem; }
+    input, select {
+        min-width: 0; width: 100%; padding: .55rem; border: 1px solid var(--admin-line);
+        border-radius: .5rem; background: var(--admin-input); color: var(--admin-text);
+    }
+    [data-code] { font-family: monospace; }
+    .checkbox { display: flex; align-items: center; gap: .55rem; }
+    .checkbox input { width: auto; accent-color: var(--admin-accent); }
+    [hidden] { display: none !important; }
 </style>
+
+<script>
+    type Account = { id: number; revision: number; role: string; name: string; email: string; active: boolean; activated: boolean };
+    const dialog = document.querySelector<HTMLDialogElement>('#user-editor')!;
+    const form = dialog.querySelector<HTMLFormElement>('#user-form')!;
+    const get = <T extends HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
+    const name = get<HTMLInputElement>('[name="name"]');
+    const email = get<HTMLInputElement>('[name="email"]');
+    const role = get<HTMLSelectElement>('[name="role"]');
+    const active = get<HTMLInputElement>('[name="active"]');
+    const feedback = get<HTMLElement>('[data-feedback]');
+    const invitation = get<HTMLElement>('[data-invitation]');
+    const actions = get<HTMLElement>('[data-account-actions]');
+    const code = get<HTMLInputElement>('[data-code]');
+    const issue = get<HTMLButtonElement>('[data-issue]');
+    const revoke = get<HTMLButtonElement>('[data-revoke]');
+    const save = get<HTMLButtonElement>('[data-save]');
+    let account: Account | undefined;
+    let busy = false;
+
+    function showRole() {
+        get('#role-description').textContent = role.selectedOptions[0]?.dataset.description || '';
+        get('[data-promotion]').hidden = !account || role.value !== 'admin' || account.role === 'admin';
+    }
+
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-account]')) {
+        button.addEventListener('click', () => {
+            form.reset();
+            account = button.dataset.account ? JSON.parse(button.dataset.account) : undefined;
+            get('#user-editor-title').textContent = account ? 'Gestionar cuenta' : 'Invitar usuario';
+            get('[data-email]').hidden = Boolean(account);
+            get('[data-current-email]').hidden = !account;
+            get('[data-current-email]').textContent = account?.email || '';
+            get('[data-state]').hidden = !account;
+            email.disabled = Boolean(account);
+            if (account) {
+                name.value = account.name;
+                role.value = account.role;
+                active.checked = account.active;
+                issue.textContent = account.activated ? 'Generar código de recuperación' : 'Renovar invitación';
+            }
+            save.textContent = account ? 'Guardar cambios' : 'Generar invitación';
+            actions.hidden = !account?.active;
+            revoke.hidden = !account?.activated;
+            feedback.textContent = '';
+            showRole();
+            dialog.showModal();
+        });
+    }
+
+    async function send(action: string) {
+        if (busy) return;
+        const payload = {
+            action, id: account?.id, revision: account?.revision,
+            name: name.value, email: email.value, role: role.value, active: active.checked,
+        };
+        busy = true;
+        feedback.textContent = '';
+        save.disabled = issue.disabled = revoke.disabled = true;
+        try {
+            const response = await fetch('/api/admin-users', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                feedback.textContent = result.error || 'No se pudo completar la acción.';
+                return;
+            }
+            if (!result.code) {
+                window.location.reload();
+                return;
+            }
+            code.value = result.code;
+            get('[data-recipient]').textContent = result.email;
+            form.hidden = actions.hidden = true;
+            invitation.hidden = false;
+            get('#user-editor-title').textContent = 'Código de acceso';
+            get('[data-copy]').focus();
+        } catch {
+            feedback.textContent = 'No se pudo conectar.';
+        } finally {
+            busy = false;
+            save.disabled = issue.disabled = revoke.disabled = false;
+        }
+    }
+
+    role.addEventListener('change', showRole);
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        void send(account ? 'save' : 'invite');
+    });
+    issue.addEventListener('click', () => void send('issue-code'));
+    revoke.addEventListener('click', () => {
+        if (window.confirm('¿Cerrar todas las sesiones de esta cuenta?')) void send('revoke-sessions');
+    });
+    get('[data-copy]').addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(code.value);
+            feedback.textContent = 'Código copiado.';
+        } catch {
+            code.focus();
+            code.select();
+            feedback.textContent = 'El código está seleccionado para copiarlo.';
+        }
+    });
+    get('[data-close]').addEventListener('click', () => { if (!busy) dialog.close(); });
+    dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+    dialog.addEventListener('close', () => {
+        if (code.value) {
+            code.value = '';
+            invitation.hidden = true;
+            window.location.reload();
+        }
+    });
+    get('[data-finish]').addEventListener('click', () => dialog.close());
+</script>

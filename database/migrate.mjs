@@ -47,6 +47,7 @@ async function provisionRole(appUrl, bootstrapUrl) {
 async function applyMigrations(sql) {
     const base = await readFile(new URL('./schema.sql', import.meta.url), 'utf8');
     const phaseOne = await readFile(new URL('./phase-one.sql', import.meta.url), 'utf8');
+    const teamRoles = await readFile(new URL('./team-roles.sql', import.meta.url), 'utf8');
 
     await sql.begin(async tx => {
         await tx`select pg_advisory_xact_lock(480512052)`;
@@ -76,17 +77,21 @@ async function applyMigrations(sql) {
             await tx`insert into reviseo_migrations values (2)`;
         }
 
-        for (const owner of owners) {
-            const digest = process.env[owner.env];
-            const activation = validDigest.test(digest ?? '') ? digest : null;
-            await tx`insert into admin_users (email, name, role, activation_hash, activation_expires_at)
-                values (${owner.email}, ${owner.name}, 'admin', ${activation},
-                    case when ${activation}::text is not null then now() + interval '14 days' end)
-                on conflict ((lower(email))) do update
-                set activation_hash = excluded.activation_hash, activation_expires_at = excluded.activation_expires_at
-                where admin_users.password_hash is null
-                    and admin_users.activation_hash is distinct from excluded.activation_hash
-                    and excluded.activation_hash is not null`;
+        const [team] = await tx`select 1 from reviseo_migrations where version = 3`;
+        if (!team) {
+            for (const owner of owners) {
+                const digest = process.env[owner.env];
+                const activation = validDigest.test(digest ?? '') ? digest : null;
+                await tx`insert into admin_users (email, name, role, activation_hash, activation_expires_at)
+                    values (${owner.email}, ${owner.name}, 'admin', ${activation},
+                        case when ${activation}::text is not null then now() + interval '14 days' end)
+                    on conflict ((lower(email))) do update
+                    set activation_hash = excluded.activation_hash, activation_expires_at = excluded.activation_expires_at
+                    where admin_users.password_hash is null and admin_users.activation_hash is null
+                        and excluded.activation_hash is not null`;
+            }
+            await tx.unsafe(teamRoles).simple();
+            await tx`insert into reviseo_migrations values (3)`;
         }
 
         const automationHash = process.env.PLANNING_AUTOMATION_HASH;

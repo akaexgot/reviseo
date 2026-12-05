@@ -17,6 +17,7 @@ type Project = { id: string; name: string; summary: string; phase: Phase; revisi
 type Owner = { id: number; name: string };
 type Task = {
     id: string; project_id: string; title: string; description: string; assignee_id: number | null;
+    assignee_name?: string | null;
     due_date: string | null; state: State; revision: number; updated_by: string;
 };
 
@@ -68,10 +69,12 @@ export async function getPlanning() {
     const sql = db();
     const [projects, owners, tasks] = await Promise.all([
         sql<Project[]>`select id, name, summary, phase, revision from planning_projects order by name`,
-        sql<Owner[]>`select id, name from admin_users where is_active is true
-            and lower(email) in ('joaquinrivtir@gmail.com','jpablosanval@gmail.com') order by name`,
-        sql<Task[]>`select id, project_id, title, description, assignee_id, due_date::text, state, revision, updated_by
-            from planning_tasks order by due_date nulls last, created_at desc`,
+        sql<Owner[]>`select id, coalesce(name, email) as name from admin_users where is_active is true
+            and role in ('owner', 'admin', 'editor') order by name`,
+        sql<Task[]>`select t.id, t.project_id, t.title, t.description, t.assignee_id, t.due_date::text, t.state, t.revision,
+            t.updated_by, coalesce(u.name, u.email) as assignee_name
+            from planning_tasks t left join admin_users u on t.assignee_id = u.id
+            order by t.due_date nulls last, t.created_at desc`,
     ]);
     return { projects, owners, tasks };
 }
@@ -106,8 +109,11 @@ async function saveTask(data: Input, actor: string) {
 
     if (assignee !== null) {
         if (!Number.isSafeInteger(assignee) || assignee < 1) throw new PlanningError('Elige una persona válida.');
-        const [user] = await sql`select id from admin_users where id = ${assignee} and is_active is true
-            and lower(email) in ('joaquinrivtir@gmail.com','jpablosanval@gmail.com')`;
+        const [user] = await sql`select id from admin_users where id = ${assignee} and (
+            (is_active is true and role in ('owner', 'admin', 'editor')) or exists (
+                select 1 from planning_tasks where id = ${data.id ? id(data.id) : null} and assignee_id = ${assignee}
+            )
+        )`;
         if (!user) throw new PlanningError('Elige una persona válida.');
     }
 

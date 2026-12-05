@@ -1,9 +1,11 @@
 import type { APIRoute } from 'astro';
+import { canEditWork } from '../../../lib/roles';
 import { createProject, updateProject } from '../../../lib/content';
 import { publicWebsite } from '../../../lib/portfolio';
 
 export const POST: APIRoute = async ({ request, locals }) => {
     if (!locals.user) return Response.json({ error: 'Acceso restringido.' }, { status: 401 });
+    if (!canEditWork(locals.user.role)) return Response.json({ error: 'Tu rol no puede editar el portfolio.' }, { status: 403 });
     try {
         const input = await request.json();
         if (!input || typeof input !== 'object') return Response.json({ error: 'Solicitud inválida.' }, { status: 400 });

@@ -1,8 +1,11 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { getPlanning, listPlanningKeys, phases, states } from '../../lib/planning';
+import { canEditWork, canManageTeam } from '../../lib/roles';
 
-const [{ projects, owners, tasks }, keys] = await Promise.all([getPlanning(), listPlanningKeys()]);
+const editable = canEditWork(Astro.locals.user?.role);
+const manageKeys = canManageTeam(Astro.locals.user?.role);
+const [{ projects, owners, tasks }, keys] = await Promise.all([getPlanning(), manageKeys ? listPlanningKeys() : []]);
 const projectFilter = Astro.url.searchParams.get('proyecto') || '';
 const ownerFilter = Astro.url.searchParams.get('responsable') || '';
 const visibleTasks = tasks.filter(task =>
@@ -12,7 +15,6 @@ const visibleTasks = tasks.filter(task =>
 const phaseEntries = Object.entries(phases);
 const stateEntries = Object.entries(states);
 const projectNames = new Map(projects.map(project => [project.id, project.name]));
-const ownerNames = new Map(owners.map(owner => [owner.id, owner.name]));
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date());
 const dateLabel = (value: string) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(value + 'T12:00:00Z'));
 ---
@@ -22,16 +24,16 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('es-ES', { day: 'nu
         <header class="flex flex-wrap gap-5 justify-between items-end">
             <div>
                 <h1 class="text-3xl font-semibold text-white tracking-tight sm:text-4xl">Planificación</h1>
-                <p class="mt-2 text-slate-400">Ideas, tareas y fases para Joaquín y Pablo.</p>
+                <p class="mt-2 text-slate-400">Ideas, tareas y fases del equipo.</p>
             </div>
-            <details class="action-menu" id="planning-actions">
+            {editable && <details class="action-menu" id="planning-actions">
                 <summary class="action">+ Acciones</summary>
                 <div class="action-list">
                     <button type="button" data-dialog="task">Nueva tarea o idea</button>
                     <button type="button" data-dialog="project">Nuevo proyecto</button>
-                    <button type="button" data-dialog="keys">Claves de la API</button>
+                    {manageKeys && <button type="button" data-dialog="keys">Claves de la API</button>}
                 </div>
-            </details>
+            </details>}
         </header>
 
         <section class="mt-9" aria-labelledby="projects-heading">
@@ -54,8 +56,8 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('es-ES', { day: 'nu
                                 <span>{phaseEntries.findIndex(([value]) => value === project.phase) + 1} / {phaseEntries.length}</span>
                             </div>
                             <progress class="w-full mt-2" value={phaseEntries.findIndex(([value]) => value === project.phase) + 1} max={phaseEntries.length} aria-label={'Fase de ' + project.name}></progress>
-                            <button class="edit-link mt-3" type="button" data-dialog="project"
-                                data-values={JSON.stringify(project)}>Editar proyecto</button>
+                            {editable && <button class="edit-link mt-3" type="button" data-dialog="project"
+                                data-values={JSON.stringify(project)}>Editar proyecto</button>}
                         </article>
                     );
                 })}
@@ -95,11 +97,11 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('es-ES', { day: 'nu
                                     <h4 class="text-white font-medium break-words">{task.title}</h4>
                                     {task.description && <p class="mt-2 text-sm text-slate-400 whitespace-pre-wrap break-words">{task.description}</p>}
                                     <div class="flex flex-wrap justify-between gap-2 mt-3 text-xs">
-                                        <span>{task.assignee_id ? ownerNames.get(task.assignee_id) : 'Sin asignar'}</span>
+                                        <span>{task.assignee_name || 'Sin asignar'}</span>
                                         {task.due_date && <time class:list={['text-slate-400', task.state !== 'done' && task.due_date < today && 'text-rose-300']} datetime={task.due_date}>{dateLabel(task.due_date)}</time>}
                                     </div>
-                                    <button class="edit-link mt-3" type="button" data-dialog="task"
-                                        data-values={JSON.stringify(task)}>Editar tarea</button>
+                                    {editable && <button class="edit-link mt-3" type="button" data-dialog="task"
+                                        data-values={JSON.stringify(task)}>Editar tarea</button>}
                                 </article>
                             ))}
                         </div>
@@ -108,7 +110,7 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('es-ES', { day: 'nu
             </div>
         </section>
 
-        <dialog class="modal" data-modal="task" aria-labelledby="modal-task-title">
+        {editable && <dialog class="modal" data-modal="task" aria-labelledby="modal-task-title">
             <div class="modal-top">
                 <h2 id="modal-task-title" data-heading>Nueva tarea o idea</h2>
                 <button type="button" data-close aria-label="Cerrar ventana">×</button>
@@ -129,8 +131,8 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('es-ES', { day: 'nu
                     <button class="action" type="submit">Guardar tarea</button>
                     <p data-result role="status" class="notice field-wide"></p>
                 </form>
-        </dialog>
-        <dialog class="modal" data-modal="project" aria-labelledby="modal-project-title">
+        </dialog>}
+        {editable && <dialog class="modal" data-modal="project" aria-labelledby="modal-project-title">
             <div class="modal-top">
                 <h2 id="modal-project-title" data-heading>Nuevo proyecto</h2>
                 <button type="button" data-close aria-label="Cerrar ventana">×</button>
@@ -145,8 +147,8 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('es-ES', { day: 'nu
                     <button class="action" type="submit">Guardar proyecto</button>
                     <p data-result role="status" class="notice field-wide"></p>
                 </form>
-        </dialog>
-        <dialog class="modal" data-modal="keys" aria-labelledby="modal-keys-title">
+        </dialog>}
+        {manageKeys && <dialog class="modal" data-modal="keys" aria-labelledby="modal-keys-title">
             <div class="modal-top">
                 <h2 id="modal-keys-title">Claves de la API</h2>
                 <button type="button" data-close aria-label="Cerrar ventana">×</button>
@@ -170,7 +172,7 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('es-ES', { day: 'nu
                 <p data-result role="status" class="notice field-wide"></p>
                 <output data-token class="field-wide hidden p-3 rounded-xl bg-slate-950 font-mono break-all" aria-live="polite"></output>
             </form>
-        </dialog>
+        </dialog>}
     </div>
 </AdminLayout>
 
@@ -228,6 +230,16 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('es-ES', { day: 'nu
             if (form && heading) {
                 form.reset();
                 const values = button.dataset.values ? JSON.parse(button.dataset.values) : {};
+                const assignee = form.elements.namedItem('assignee_id');
+                if (assignee instanceof HTMLSelectElement) {
+                    assignee.querySelector('[data-previous-assignee]')?.remove();
+                    const previousId = String(values.assignee_id ?? '');
+                    if (previousId && !Array.from(assignee.options).some(option => option.value === previousId)) {
+                        const option = new Option((values.assignee_name || 'Responsable anterior') + ' (sin asignaciones nuevas)', previousId);
+                        option.dataset.previousAssignee = '';
+                        assignee.add(option);
+                    }
+                }
                 for (const [name, value] of Object.entries(values)) {
                     const field = form.elements.namedItem(name);
                     if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) {

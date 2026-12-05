@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getPlanning, PlanningError, planningActor, savePlanning } from '../../lib/planning';
+import { canEditWork } from '../../lib/roles';
 
 const respond = (data: unknown, status = 200) =>
     Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -17,6 +18,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
 
 export const POST: APIRoute = async ({ request, locals }) => {
     try {
+        if (locals.user && !canEditWork(locals.user.role)) return respond({ error: 'Tu rol solo puede consultar la planificación.' }, 403);
         const actor = locals.user?.name ?? await planningActor(request.headers.get('authorization'));
         if (!actor) return respond({ error: 'Acceso restringido.' }, 401);
         let data;
