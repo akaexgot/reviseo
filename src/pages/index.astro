@@ -22,7 +22,7 @@ Astro.response.headers.set(
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="Reviseo, estudio de diseño y desarrollo web de Joaquín y Pablo. Conoce nuestros proyectos." />
-        <link rel="icon" type="image/png" href="/reviseo-logo.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/reviseo-favicon-v2.png" />
         <link rel="canonical" href="https://reviseo.es/" />
         <title>Reviseo | Diseño y desarrollo web</title>
     </head>
@@ -30,7 +30,7 @@ Astro.response.headers.set(
         <main class="shell">
             <section id="estudio" class="intro" aria-labelledby="main-title">
                 <a class="wordmark" href="/" aria-label="Reviseo, inicio">
-                    <img src="/reviseo-logo.png" width="56" height="56" alt="" />
+                    <img src="/reviseo-mark.png" width="70" height="70" alt="" />
                     <span>revi<span class="brand-accent">seo</span></span>
                 </a>
                 <div class="intro-grid">
@@ -88,9 +88,10 @@ Astro.response.headers.set(
     }
     .portfolio-body :where(a, a:visited) { color: inherit; text-decoration: none; }
     .shell { box-sizing: border-box; max-width: 77rem; margin-inline: auto; padding: 2.8rem clamp(1.25rem, 5vw, 4rem) 1.5rem; }
-    .wordmark { display: inline-flex; align-items: center; gap: .55rem; color: #fff;
-        font-family: Manrope, sans-serif; font-size: 2.05rem; font-weight: 700; letter-spacing: -.06em; }
-    .wordmark img { width: 3.2rem; height: 3.2rem; object-fit: cover; border-radius: .6rem; }
+    .wordmark { display: inline-flex; align-items: center; gap: .65rem; color: #fff;
+        font-family: Manrope, sans-serif; font-size: clamp(2.15rem, 4.4vw, 2.85rem); font-weight: 700; line-height: 1;
+        letter-spacing: -.06em; }
+    .wordmark img { width: clamp(3.2rem, 6vw, 4.4rem); height: auto; flex: none; }
     .brand-accent, h1 span { color: #9acd32; }
     .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 22rem); align-items: end; gap: 2rem; margin-top: clamp(2.6rem, 7vw, 5rem); }
     h1 { margin: 0; font-size: clamp(3rem, 7.3vw, 6.2rem); font-weight: 800; line-height: .96; letter-spacing: -.075em; }
