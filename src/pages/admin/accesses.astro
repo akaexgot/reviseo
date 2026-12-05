@@ -1,5 +1,18 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getProjects } from '../../lib/content';
+import { publicWebsite } from '../../lib/portfolio';
+import { projectAccess } from '../../lib/project-access';
+
+const projects = await Promise.all((await getProjects(false)).flatMap(project => {
+    const website = publicWebsite(project.project_url);
+    if (!website) return [];
+    return [projectAccess(website).then(access => ({
+        title: project.title,
+        website,
+        ...access,
+    }))];
+}));
 
 const accesses = [
     { name: 'Coolify', url: 'https://panel.reviseo.es', description: 'Proyectos, servicios y despliegues.' },
@@ -13,23 +26,77 @@ if (process.env.REVISEO_VAULT_URL === 'https://vault.reviseo.es') {
 }
 ---
 <AdminLayout title="Accesos" activeSection="accesses">
-    <section class="mx-auto max-w-5xl">
-        <h2 class="text-3xl font-semibold text-white mb-5">Herramientas de Reviseo</h2>
-        <div class="grid gap-3 sm:grid-cols-2">
-            {accesses.map(access => (
-                <a class="access" href={access.url} target="_blank" rel="noopener noreferrer">
-                    <div>
-                        <strong>{access.name}</strong>
-                        <p>{access.description}</p>
-                        <small>{new URL(access.url).hostname}</small>
-                    </div>
-                    <span aria-hidden="true">↗</span>
-                </a>
-            ))}
-        </div>
-    </section>
+    <div class="mx-auto max-w-5xl space-y-9">
+        <section aria-labelledby="access-projects">
+            <h2 id="access-projects" class="text-3xl font-semibold text-white">Proyectos</h2>
+            <p class="mt-1 mb-5 text-sm text-slate-400">Estado de la web, el acceso al admin y el servicio de archivos de la API.</p>
+            <ul class="grid gap-3 lg:grid-cols-2">
+                {projects.map(project => (
+                    <li class="project">
+                        <div class="project-heading">
+                            <div>
+                                <h3>{project.title}</h3>
+                                <p>{project.website.hostname}</p>
+                            </div>
+                            <span class={`status ${project.status.color}`}>{project.status.label}</span>
+                        </div>
+                        <div class="project-links">
+                            <a href={project.website.href} target="_blank" rel="noopener noreferrer" aria-label={`Web de ${project.title}`}>Web <span aria-hidden="true">↗</span></a>
+                            {project.api &&
+                                <a href={project.api} target="_blank" rel="noopener noreferrer" aria-label={`API de ${project.title}`}>API <span aria-hidden="true">↗</span></a>
+                            }
+                            <a href={project.admin} target="_blank" rel="noopener noreferrer" aria-label={`Admin de ${project.title}`}>Admin <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+            {projects.length === 0 && <p class="text-sm text-slate-400">Aún no hay proyectos con dirección web.</p>}
+        </section>
+
+        <section aria-labelledby="access-tools">
+            <h2 id="access-tools" class="text-2xl font-semibold text-white mb-4">Herramientas de Reviseo</h2>
+            <div class="grid gap-3 sm:grid-cols-2">
+                {accesses.map(access => (
+                    <a class="access" href={access.url} target="_blank" rel="noopener noreferrer">
+                        <div>
+                            <strong>{access.name}</strong>
+                            <p>{access.description}</p>
+                            <small>{new URL(access.url).hostname}</small>
+                        </div>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                ))}
+            </div>
+        </section>
+    </div>
 </AdminLayout>
 <style>
+    .project {
+        display: grid; gap: 1.15rem; align-content: space-between;
+        padding: 1.1rem; border: 1px solid var(--admin-line);
+        border-radius: .75rem; background: var(--admin-panel);
+    }
+    .project-heading { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: .55rem; }
+    .project-heading h3 { color: white; font-size: 1.1rem; font-weight: 650; }
+    .project-heading p { color: var(--admin-muted); font-size: .82rem; overflow-wrap: anywhere; }
+    .status {
+        display: inline-flex; align-items: center; gap: .4rem; width: fit-content; padding: .24rem .55rem;
+        border: 1px solid currentColor; border-radius: 999px; background: var(--admin-input);
+        font-size: .72rem; font-weight: 600; line-height: 1.25;
+    }
+    .status::before { content: ''; width: .44rem; height: .44rem; border-radius: 50%; background: currentColor; flex: none; }
+    .status.green { color: #b7ee99; }
+    .status.orange { color: #ffcb86; }
+    .status.red { color: #ffaba7; }
+    .status.gray { color: var(--admin-muted); }
+    .project-links { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .project-links a {
+        display: inline-flex; align-items: center; gap: .35rem; padding: .42rem .65rem;
+        border: 1px solid var(--admin-line); border-radius: .45rem; background: var(--admin-input);
+        color: var(--admin-text); font-size: .82rem; font-weight: 600;
+    }
+    .project-links a:hover { border-color: var(--admin-accent); color: white; }
+    .project-links span { color: var(--admin-accent); }
     .access { display: flex; justify-content: space-between; gap: .75rem; padding: 1.05rem;
         border: 1px solid var(--admin-line); border-radius: .75rem; background: var(--admin-panel); color: white; }
     .access:hover { border-color: var(--admin-accent); }
