@@ -4,7 +4,7 @@ import { getSiteSettings } from './lib/content';
 import { canEditWork, canManageTeam, type Role } from './lib/roles';
 
 const loginPaths = new Set(['/admin/login', '/admin/activate']);
-const privateAPIs = ['/api/content', '/api/design', '/api/settings', '/api/leads', '/api/media', '/api/upload', '/api/planning-keys', '/api/admin-users'];
+const privateAPIs = ['/api/content', '/api/design', '/api/settings', '/api/leads', '/api/media', '/api/upload', '/api/planning-keys', '/api/admin-users', '/api/admin-appointments'];
 const maintenanceExclusions = ['/maintenance', '/admin', '/api', '/demo-cbd', '/demo-chiringuito', '/demo-rincon'];
 const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -34,7 +34,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const authAPI = under(pathname, '/api/auth');
     const privateResponse = adminPage || privateAPI || planning || authAPI;
 
-    if (!safeMethods.has(request.method) && privateResponse && !bearer) {
+    if (!safeMethods.has(request.method) && (privateResponse || pathname === '/api/appointments') && !bearer) {
         const origin = request.headers.get('origin');
         const accepted = import.meta.env.PROD
             ? [process.env.REVISEO_ORIGIN || 'https://reviseo.es', 'https://www.reviseo.es'] : [context.url.origin];

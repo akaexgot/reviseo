@@ -11,8 +11,12 @@ const entries = [
     { section: 'planning', label: 'Planificación', path: '/admin/planning', icon: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01' },
     { section: 'portfolio', label: 'Portfolio', path: '/admin/portfolio', icon: 'M3 8a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z' },
     { section: 'accesses', label: 'Accesos', path: '/admin/accesses', icon: 'M10 13a4 4 0 005.7 0l3-3A4 4 0 0013 4.3l-1.6 1.6M14 11a4 4 0 00-5.7 0l-3 3A4 4 0 0011 19.7l1.6-1.6' },
+    { section: 'appointments', label: 'Citas', path: '/admin/appointments', icon: 'M3 8h18M7 3v4m10-4v4M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z' },
     { section: 'users', label: 'Usuarios', path: '/admin/users', icon: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m20 0v-2a4 4 0 00-3-3.9M13 7a4 4 0 11-8 0 4 4 0 018 0zm5-3.8a4 4 0 010 7.6' },
-].filter(item => item.section === 'users' ? canManageTeam(role) : item.section === 'portfolio' ? canEditWork(role) : true);
+].filter(item => {
+    if (item.section === 'users' || item.section === 'appointments') return canManageTeam(role);
+    return item.section !== 'portfolio' || canEditWork(role);
+});
 ---
 
 <aside class="w-full bg-slate-900 border-b border-slate-700/50 flex flex-col z-20 md:fixed md:left-0 md:top-0 md:h-screen md:w-64 md:border-r">

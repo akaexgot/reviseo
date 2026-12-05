@@ -48,6 +48,7 @@ async function applyMigrations(sql) {
     const base = await readFile(new URL('./schema.sql', import.meta.url), 'utf8');
     const phaseOne = await readFile(new URL('./phase-one.sql', import.meta.url), 'utf8');
     const teamRoles = await readFile(new URL('./team-roles.sql', import.meta.url), 'utf8');
+    const appointments = await readFile(new URL('./appointments.sql', import.meta.url), 'utf8');
 
     await sql.begin(async tx => {
         await tx`select pg_advisory_xact_lock(480512052)`;
@@ -92,6 +93,12 @@ async function applyMigrations(sql) {
             }
             await tx.unsafe(teamRoles).simple();
             await tx`insert into reviseo_migrations values (3)`;
+        }
+
+        const [booking] = await tx`select 1 from reviseo_migrations where version = 4`;
+        if (!booking) {
+            await tx.unsafe(appointments).simple();
+            await tx`insert into reviseo_migrations values (4)`;
         }
 
         const automationHash = process.env.PLANNING_AUTOMATION_HASH;

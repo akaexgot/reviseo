@@ -1,0 +1,224 @@
+---
+import { bookingWindow } from '../lib/appointment-calendar';
+const window = bookingWindow();
+---
+<section class="booking" id="cita" aria-labelledby="booking-heading">
+    <div>
+        <h2 id="booking-heading">¿Quieres agendar una cita telefónica?</h2>
+        <p>Cuéntanos qué necesitas en una llamada o por WhatsApp.</p>
+    </div>
+    <button class="booking-primary" type="button" id="booking-open">Ver calendario</button>
+</section>
+
+<dialog id="booking-dialog" aria-labelledby="calendar-title" data-min={window.day} data-max={window.end}>
+    <header class="dialog-heading">
+        <div>
+            <h2 id="calendar-title">Reserva una cita</h2>
+            <p>Lunes a viernes · 09:00–18:00 · Hora peninsular</p>
+        </div>
+        <button type="button" id="booking-close" class="calendar-button" aria-label="Cerrar calendario">×</button>
+    </header>
+    <div class="booking-columns" id="booking-fields">
+        <section aria-label="Calendario de citas">
+            <div class="month-nav">
+                <button class="calendar-button" type="button" id="booking-prev" aria-label="Mes anterior">‹</button>
+                <h3 id="booking-month" aria-live="polite"></h3>
+                <button class="calendar-button" type="button" id="booking-next" aria-label="Mes siguiente">›</button>
+            </div>
+            <div class="weekdays" aria-hidden="true">
+                <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+            </div>
+            <div id="booking-days" class="days"></div>
+        </section>
+        <form id="booking-form">
+            <label for="booking-time">Hora disponible</label>
+            <select id="booking-time" name="time" required disabled>
+                <option value="">Elige una fecha</option>
+            </select>
+            <p id="booking-day-status" class="muted" role="status"></p>
+            <label for="booking-name">Nombre</label>
+            <input id="booking-name" name="name" autocomplete="name" required maxlength="100" />
+            <label for="booking-phone">Teléfono</label>
+            <input id="booking-phone" name="phone" type="tel" autocomplete="tel" required maxlength="32" />
+            <label for="booking-channel">Cómo prefieres que te contactemos</label>
+            <select id="booking-channel" name="channel">
+                <option value="phone">Llamada telefónica</option>
+                <option value="whatsapp">WhatsApp</option>
+            </select>
+            <p class="muted">Usaremos tu nombre y teléfono para coordinar esta cita.</p>
+            <button type="submit" class="booking-primary" id="booking-save" disabled>Confirmar cita</button>
+        </form>
+    </div>
+    <p id="booking-result" class="booking-result" role="status" tabindex="-1"></p>
+    <button type="button" class="booking-primary" id="booking-done" hidden>Cerrar</button>
+</dialog>
+<style>
+    .booking { margin-top: clamp(2.5rem, 6vw, 4.5rem); padding: clamp(1.25rem, 4vw, 2rem);
+        border: 1px solid #fff3; border-radius: .9rem; background: #245656; display: flex;
+        flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    .booking h2, .dialog-heading h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.65rem); font-weight: 720; letter-spacing: -.025em; }
+    .booking p, .dialog-heading p { color: #d3e6e5; margin: .25rem 0 0; }
+    .booking-primary { width: fit-content; padding: .6rem .85rem; border-radius: .5rem; border: 1px solid transparent;
+        background: #9acd32; color: #192e15; font-weight: 730; cursor: pointer; }
+    .booking-primary:hover { background: #b6e04e; }
+    .booking-primary:disabled { opacity: .6; cursor: default; }
+    #booking-dialog { margin: auto; width: min(94vw, 46rem); max-height: 92dvh; overflow-y: auto;
+        border: 1px solid #bed4ce52; border-radius: .95rem; padding: clamp(1rem, 4vw, 1.8rem);
+        background: #194140; color: white; }
+    #booking-dialog::backdrop { background: #061d1de0; backdrop-filter: blur(4px); }
+    .dialog-heading, .month-nav { display: flex; justify-content: space-between; align-items: center; gap: .65rem; }
+    .dialog-heading p, .muted { font-size: .79rem; color: #cde3df; }
+    .booking-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.6rem; margin-top: 1.25rem; }
+    .calendar-button { border: 1px solid #fff4; border-radius: .45rem; color: white; font-size: 1.35rem;
+        width: 2rem; height: 2rem; line-height: 1; cursor: pointer; flex: none; }
+    .calendar-button:disabled { opacity: .35; cursor: default; }
+    .month-nav h3 { font-weight: 700; text-transform: capitalize; }
+    .weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .28rem; text-align: center; }
+    .weekdays { margin-top: .75rem; margin-bottom: .35rem; font-size: .75rem; color: #cde3df; }
+    .days :global(button) { min-width: 0; min-height: 2rem; padding: .22rem 0; border-radius: .38rem;
+        background: #245656; border: 1px solid transparent; font-size: .8rem; cursor: pointer; }
+    .days :global(button:hover:not(:disabled)), .days :global(button[aria-pressed="true"]) {
+        border-color: #9acd32; color: #d9f794; background: #314d26;
+    }
+    .days :global(button:disabled) { background: transparent; opacity: .45; cursor: default; }
+    #booking-form { display: grid; gap: .25rem; min-width: 0; }
+    #booking-form label { font-size: .83rem; font-weight: 650; margin-top: .3rem; }
+    #booking-form :is(input, select) { width: 100%; min-width: 0; padding: .42rem .52rem;
+        background: #143837; color: white; border: 1px solid #fff4; border-radius: .4rem; }
+    #booking-form .muted { margin: .12rem 0 .25rem; min-height: .8rem; }
+    #booking-save { margin-top: .35rem; }
+    .booking-result { margin: .6rem 0; color: #ffe0bb; font-size: .9rem; }
+    .booking-result:empty { display: none; }
+    :is(button, input, select):focus-visible, .days :global(button:focus-visible) { outline: 2px solid #b6e04e; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { .booking-columns { grid-template-columns: minmax(0, 1fr); gap: .8rem; } }
+</style>
+<script>
+    import { appointmentDate, businessDay, timesForDay } from '../lib/appointment-calendar';
+
+    const dialog = document.querySelector<HTMLDialogElement>('#booking-dialog')!;
+    const open = document.querySelector<HTMLButtonElement>('#booking-open')!;
+    const grid = dialog.querySelector<HTMLElement>('#booking-days')!;
+    const monthTitle = dialog.querySelector<HTMLElement>('#booking-month')!;
+    const previous = dialog.querySelector<HTMLButtonElement>('#booking-prev')!;
+    const next = dialog.querySelector<HTMLButtonElement>('#booking-next')!;
+    const form = dialog.querySelector<HTMLFormElement>('#booking-form')!;
+    const time = dialog.querySelector<HTMLSelectElement>('#booking-time')!;
+    const save = dialog.querySelector<HTMLButtonElement>('#booking-save')!;
+    const done = dialog.querySelector<HTMLButtonElement>('#booking-done')!;
+    const result = dialog.querySelector<HTMLElement>('#booking-result')!;
+    const dayStatus = dialog.querySelector<HTMLElement>('#booking-day-status')!;
+    const fields = dialog.querySelector<HTMLElement>('#booking-fields')!;
+    const min = dialog.dataset.min!;
+    const max = dialog.dataset.max!;
+    const monthLabel = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const dayLabel = new Intl.DateTimeFormat('es-ES', { dateStyle: 'full', timeZone: 'UTC' });
+    let month = min.slice(0, 7);
+    let selected = '';
+    let request: AbortController | undefined;
+    let saving = false;
+
+    function renderMonth(focusDay?: string) {
+        const date = appointmentDate(month + '-01')!;
+        monthTitle.textContent = monthLabel.format(date);
+        previous.disabled = month <= min.slice(0, 7);
+        next.disabled = month >= max.slice(0, 7);
+        grid.replaceChildren();
+        const offset = (date.getUTCDay() + 6) % 7;
+        for (let i = 0; i < offset; i++) grid.append(document.createElement('span'));
+        while (date.toISOString().startsWith(month)) {
+            const day = date.toISOString().slice(0, 10);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = String(date.getUTCDate());
+            button.setAttribute('aria-label', dayLabel.format(date));
+            button.setAttribute('aria-pressed', String(day === selected));
+            button.disabled = day < min || day > max || !businessDay(date);
+            button.addEventListener('click', () => { if (!saving) void pickDay(day, true); });
+            grid.append(button);
+            if (day === focusDay) button.focus();
+            date.setUTCDate(date.getUTCDate() + 1);
+        }
+    }
+
+    async function pickDay(day: string, focus = false) {
+        selected = day;
+        renderMonth(focus ? day : undefined);
+        request?.abort();
+        const current = new AbortController();
+        request = current;
+        time.replaceChildren(new Option('Elige una hora', ''));
+        time.disabled = save.disabled = true;
+        dayStatus.textContent = 'Consultando horas…';
+        try {
+            const reply = await fetch('/api/appointments?' + new URLSearchParams({ day }), { signal: current.signal });
+            const data = await reply.json();
+            if (current.signal.aborted) return;
+            if (!reply.ok) throw new Error(data.error);
+            for (const available of data.times) time.add(new Option(available, available));
+            time.disabled = save.disabled = data.times.length === 0;
+            dayStatus.textContent = data.times.length ? dayLabel.format(appointmentDate(day)!) : 'No quedan horas para este día.';
+        } catch {
+            if (!current.signal.aborted) dayStatus.textContent = 'No se pudieron consultar las horas. Vuelve a seleccionar el día.';
+        }
+    }
+
+    function changeMonth(amount: number) {
+        if (saving) return;
+        const date = appointmentDate(month + '-01')!;
+        date.setUTCMonth(date.getUTCMonth() + amount);
+        month = date.toISOString().slice(0, 7);
+        renderMonth();
+    }
+
+    open.addEventListener('click', () => {
+        form.reset();
+        fields.hidden = false;
+        done.hidden = true;
+        result.textContent = '';
+        const day = appointmentDate(min)!;
+        while (!timesForDay(day.toISOString().slice(0, 10)).length && day.toISOString().slice(0, 10) < max) {
+            day.setUTCDate(day.getUTCDate() + 1);
+        }
+        selected = day.toISOString().slice(0, 10);
+        month = selected.slice(0, 7);
+        dialog.showModal();
+        void pickDay(selected, true);
+    });
+    previous.addEventListener('click', () => changeMonth(-1));
+    next.addEventListener('click', () => changeMonth(1));
+    dialog.querySelector('#booking-close')!.addEventListener('click', () => { if (!saving) dialog.close(); });
+    done.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+    dialog.addEventListener('close', () => { request?.abort(); open.focus(); });
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (saving || time.disabled || !time.value) return;
+        const payload = { ...Object.fromEntries(new FormData(form)), day: selected };
+        saving = save.disabled = true;
+        result.textContent = 'Reservando…';
+        try {
+            const reply = await fetch('/api/appointments', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+            });
+            const data = await reply.json();
+            if (!reply.ok) {
+                result.textContent = data.error || 'No se pudo reservar la cita.';
+                if (reply.status === 409) await pickDay(selected);
+                return;
+            }
+            const label = dayLabel.format(appointmentDate(data.day)!);
+            result.textContent = `Cita reservada para el ${label} a las ${data.time}. ${data.channel === 'whatsapp' ? 'Te escribiremos por WhatsApp.' : 'Te llamaremos al teléfono indicado.'}`;
+            form.reset();
+            fields.hidden = true;
+            done.hidden = false;
+            result.focus();
+        } catch {
+            result.textContent = 'No se pudo conectar. Comprueba la disponibilidad antes de volver a intentarlo.';
+        } finally {
+            saving = false;
+            save.disabled = time.disabled;
+        }
+    });
+</script>

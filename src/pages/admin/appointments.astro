@@ -1,0 +1,73 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { listAppointments } from '../../lib/appointments';
+
+const history = Astro.url.searchParams.get('vista') === 'historial';
+const appointments = await listAppointments(history);
+const format = new Intl.DateTimeFormat('es-ES', { dateStyle: 'full', timeZone: 'UTC' });
+---
+<AdminLayout title="Citas" activeSection="appointments">
+    <section class="mx-auto max-w-5xl">
+        <h2 class="text-3xl font-semibold text-white">Agenda de citas</h2>
+        <p class="mt-1 mb-5 text-slate-400">Llamadas y conversaciones por WhatsApp reservadas desde la web. Hora peninsular.</p>
+        <nav class="tabs" aria-label="Vista de la agenda">
+            <a href="/admin/appointments" aria-current={!history ? 'page' : undefined}>Próximas</a>
+            <a href="/admin/appointments?vista=historial" aria-current={history ? 'page' : undefined}>Historial</a>
+        </nav>
+        {appointments.length ? <ul class="grid gap-3">
+            {appointments.map(item => (
+                <li class="appointment">
+                    <div>
+                        <h3 class="font-semibold text-white">{item.contact_name}</h3>
+                        <p class="date"><time datetime={item.day + 'T' + item.time}>{format.format(new Date(item.day + 'T12:00:00Z'))} · {item.time}</time></p>
+                        <p class="muted">{item.channel === 'whatsapp' ? 'WhatsApp' : 'Llamada telefónica'} · {item.contact_phone}</p>
+                    </div>
+                    {history ? <span class="muted">{item.cancelled_at ? 'Cancelada' : 'Hora pasada'}</span> :
+                        <div class="controls">
+                            {item.channel === 'whatsapp' ?
+                                <a class="button contact" href={'https://wa.me/' + item.contact_phone.slice(1)} target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a> :
+                                <a class="button contact" href={'tel:' + item.contact_phone}>Llamar</a>}
+                            <button class="button" type="button" data-cancel={item.id}>Cancelar cita</button>
+                        </div>}
+                </li>
+            ))}
+        </ul> : <p class="empty">{history ? 'Todavía no hay citas en el historial.' : 'Todavía no hay citas programadas.'}</p>}
+        <p class="mt-4 text-slate-400" id="appointment-feedback" role="status"></p>
+    </section>
+</AdminLayout>
+<style>
+    .tabs, .controls { display: flex; gap: .55rem; flex-wrap: wrap; }
+    .tabs { margin-bottom: .85rem; }
+    .tabs a, .button { padding: .38rem .55rem; color: var(--admin-muted); border-radius: .4rem; border: 1px solid var(--admin-line); font-size: .85rem; }
+    .tabs a[aria-current], .button.contact { color: #d9f794; border-color: #9acd3266; background: #314d26; }
+    .appointment, .empty { border: 1px solid var(--admin-line); border-radius: .75rem; background: var(--admin-panel); padding: .9rem 1rem; }
+    .appointment { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; }
+    .date { color: var(--admin-text); font-size: .88rem; margin-top: .25rem; }
+    .muted, .empty { color: var(--admin-muted); font-size: .85rem; }
+    .button:hover { border-color: var(--admin-accent); }
+</style>
+<script>
+    const feedback = document.querySelector<HTMLElement>('#appointment-feedback')!;
+    document.querySelectorAll<HTMLButtonElement>('[data-cancel]').forEach(button => {
+        button.addEventListener('click', async () => {
+            if (!window.confirm('¿Cancelar esta cita y liberar su hora?')) return;
+            button.disabled = true;
+            try {
+                const response = await fetch('/api/admin-appointments', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: button.dataset.cancel }),
+                });
+                if (response.ok) {
+                    window.location.reload();
+                    return;
+                }
+                const result = await response.json();
+                feedback.textContent = result.error || 'No se pudo cancelar la cita.';
+            } catch {
+                feedback.textContent = 'No se pudo conectar.';
+            } finally {
+                button.disabled = false;
+            }
+        });
+    });
+</script>
